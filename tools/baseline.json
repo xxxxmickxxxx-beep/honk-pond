@@ -15,39 +15,39 @@
  },
  "perf": {
   "title_screen": {
-   "frames": 33,
-   "avg_ms": 117.67,
-   "p95_ms": 133.4,
-   "fps": 8.5,
-   "over_33ms": 33
+   "frames": 55,
+   "avg_ms": 72.42,
+   "p95_ms": 100,
+   "fps": 13.8,
+   "over_33ms": 55
   },
   "home_busy": {
-   "frames": 39,
-   "avg_ms": 128.63,
-   "p95_ms": 150,
-   "fps": 7.8,
-   "over_33ms": 39
+   "frames": 101,
+   "avg_ms": 49.34,
+   "p95_ms": 83.3,
+   "fps": 20.3,
+   "over_33ms": 69
   },
   "winter_busy": {
-   "frames": 39,
-   "avg_ms": 126.06,
-   "p95_ms": 150.1,
-   "fps": 7.9,
-   "over_33ms": 39
+   "frames": 84,
+   "avg_ms": 59.32,
+   "p95_ms": 83.3,
+   "fps": 16.9,
+   "over_33ms": 80
   },
   "city_busy": {
-   "frames": 39,
-   "avg_ms": 126.06,
-   "p95_ms": 133.4,
-   "fps": 7.9,
-   "over_33ms": 39
+   "frames": 87,
+   "avg_ms": 57.47,
+   "p95_ms": 83.4,
+   "fps": 17.4,
+   "over_33ms": 85
   },
   "marsh_busy": {
-   "frames": 35,
-   "avg_ms": 140.95,
-   "p95_ms": 166.6,
-   "fps": 7.1,
-   "over_33ms": 35
+   "frames": 78,
+   "avg_ms": 63.46,
+   "p95_ms": 83.3,
+   "fps": 15.8,
+   "over_33ms": 76
   }
  }
 }

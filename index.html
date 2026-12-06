@@ -115,7 +115,9 @@ body{font:16px/1.4 "Baloo 2",ui-rounded,"SF Pro Rounded",system-ui,sans-serif;co
 // ---------- setup ----------
 const cv = document.getElementById('c');
 const ctx = cv.getContext('2d');
-let W = 0, H = 0, DPR = 1, U = 1;            // U = base unit scale
+let W = 0, H = 0, DPR = 1, U = 1;            // U = base unit scale; DPR = scenery-layer scale (the cap)
+// render scale: main canvas resolution. Capped at 2, with adaptive steps down when frames run slow.
+let RS = 1, RS_LV = [1], rsIdx = 0, rsAuto = true, ftAvg = 16.7, slowT = 0, fastT = 0, upHold = 5, sinceUp = 99;
 let HOR = 0, POND = {cx:0, cy:0, rx:0, ry:0}; // horizon + pond geometry
 let farLayer = null, nearGrass = null, farGrass = null;
 const TAU = Math.PI * 2;
@@ -170,10 +172,26 @@ function persp(y) { return U * lerp(0.5, 1.08, clamp((y - HOR) / (H - HOR), 0, 1
 
 // ---------- static scenery (rebuilt on resize) ----------
 let trees = [], reeds = [], blades = [], pads = [], clouds = [], hills = [], props = [], floes = [];
+function setRS() {
+  RS = RS_LV[rsIdx];
+  const w = Math.round(W * RS), h = Math.round(H * RS);
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+}
+// smoothed frame time > 20 ms for 2 s -> step down; steady at vsync -> step back up (with backoff if it bounces)
+function adaptRS(ms) {
+  if (!rsAuto || ms > 250 || document.hidden) return;
+  const s = ms / 1000; sinceUp += s;
+  ftAvg += (ms - ftAvg) * 0.1;
+  if (ftAvg > 20) { slowT += s; fastT = 0; } else { slowT = 0; fastT = ftAvg < 17.5 ? fastT + s : 0; }
+  if (slowT >= 2 && rsIdx < RS_LV.length - 1) { rsIdx++; setRS(); slowT = 0; if (sinceUp < 15) upHold = Math.min(upHold * 2, 120); }
+  else if (fastT >= upHold && rsIdx > 0) { rsIdx--; setRS(); fastT = 0; sinceUp = 0; }
+}
 function resize() {
-  DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  RS_LV = [DPR, ...[1.5, 1.25].filter(v => v < DPR)];
+  rsIdx = Math.min(rsIdx, RS_LV.length - 1);
   W = window.innerWidth; H = window.innerHeight;
-  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  setRS();
   U = clamp(Math.min(W, H * 0.62) / 400, 0.7, 1.8);
   HOR = H * (W > H ? 0.24 : 0.27);
   const pondTop = HOR + H * 0.045, pondBot = H * (W > H ? 0.8 : 0.76);
@@ -1652,7 +1670,7 @@ function drawForeground() {
 }
 function draw() {
   const f = dayF(), P = mapPal(palette(f)); curNight = nightAmt(f);
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.setTransform(RS, 0, 0, RS, 0, 0);
   if (shake > 0) ctx.translate(rnd(-1, 1) * shake * 14, rnd(-1, 1) * shake * 10);
   const sun = drawSky(P, f);
   ctx.drawImage(farLayer, 0, 0, W, HOR + 4);
@@ -1798,6 +1816,7 @@ showBest();
 // ---------- loop ----------
 let last = performance.now();
 function frame(now) {
+  adaptRS(now - last);
   let dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (running && !paused) update(dt);
   else if (!running) idleDemo(dt);
@@ -1831,7 +1850,7 @@ function idleDemo(dt) {
 window.addEventListener('resize', () => { const oW = W, oH = H; resize(); for (const g of geese) { g.x *= W / oW; g.y = HOR + (g.y - HOR) * (H - HOR) / (oH - HOR || 1); } });
 resize();
 requestAnimationFrame(frame);
-window.__honk = {mk: mkGoose, start, get turtles() { return turtles; }, get pellets() { return pellets; }, skip(sec) { for (let i = 0; i < sec * 30; i++) if (running && !paused) update(1 / 30); }, tap, get geese() { return geese; }, get state() { return {time, score, hearts, bag, running, mode, f: dayF()}; }};
+window.__honk = {mk: mkGoose, start, get turtles() { return turtles; }, get pellets() { return pellets; }, skip(sec) { for (let i = 0; i < sec * 30; i++) if (running && !paused) update(1 / 30); }, tap, get geese() { return geese; }, get state() { return {time, score, hearts, bag, running, mode, f: dayF(), rs: RS}; }, get render() { return {rs: RS, levels: RS_LV, auto: rsAuto, ftAvg}; }, setAdaptive(on) { rsAuto = !!on; if (!on) { rsIdx = 0; setRS(); } }};
 }
 </script>
 </body>

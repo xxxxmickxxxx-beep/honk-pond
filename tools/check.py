@@ -23,7 +23,7 @@ with sync_playwright() as p:
     ctx = b.new_context(viewport={'width': 412, 'height': 915}, device_scale_factor=2.625, is_mobile=True, has_touch=True)
     pg = ctx.new_page()
     pg.on('pageerror', lambda e: res['errors'].append(str(e)))
-    pg.on('console', lambda m: m.type == 'error' and 'fonts.g' not in m.text and res['errors'].append(m.text))
+    pg.on('console', lambda m: m.type == 'error' and 'fonts.g' not in m.text + (m.location or {}).get('url', '') and res['errors'].append(m.text))
     pg.goto(page_path.as_uri()); pg.wait_for_timeout(1500)
     cdp = ctx.new_cdp_session(pg); cdp.send('Emulation.setCPUThrottlingRate', {'rate': 4})
     res['perf']['title_screen'] = stats(pg.evaluate(FRAMES_JS, 4000))

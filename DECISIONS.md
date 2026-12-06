@@ -17,3 +17,10 @@ Blocks: B4.
 ## D2 — Real-device frame rate (OPEN, needs Myk with his phone)
 The harness is relative. After A1 ships to the dev copy, play Home Pond for a minute in Challenge mode and say: smooth / slight stutter / choppy, and whether the phone gets warm. That decides whether A7 is needed.
 **Answer:**
+
+## D3 — Harness font-error filter (FYI, not blocking)
+On 2026-12-05 the unattended run found that `tools/check.py` failed `no_js_errors` on unchanged code. The cause was that the sandbox can't reach fonts.googleapis.com, and the existing `'fonts.g'` exclusion only checked the message text. The run widened the filter to also check the console message's location URL. That matches the filter's evident intent, and no other errors are ignored. B1 (self-hosted font) will remove the dependency entirely.
+- (a) Keep the fix (recommended).
+- (b) Revert it and treat font-load failures as real failures.
+Blocks: nothing.
+**Answer:**
