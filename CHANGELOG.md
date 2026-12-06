@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-05 (run 2) — A2a attempted, discarded (no code change shipped)
+- Split A2 into A2a (full-screen gradient work) and A2b (bird, water, sun/moon and prop gradients). Tried A2a three ways:
+  1. A cached low-res tint + vignette overlay and a cached sky strip, stretched to the screen. **Slower.** Busy scenes were about 10% down against the previous build: stretched drawImage costs more than the gradients it replaced.
+  2. A cached overlay at exactly the canvas resolution (1:1 blit). Still 7–18% down. A full-screen texture blit costs more than the gradient shader in headless Chromium's GPU path.
+  3. Tint and vignette merged into one radial gradient (exact in premultiplied colour), plus a pre-rendered firefly glow sprite. With the render scale pinned for a fair comparison, this was within noise of the previous build (±10% run to run). No measurable gain.
+- Gate result for option 3 against `tools/baseline.json` (median of 3 runs): title +2%, home −29%, winter −2%, city +11%, marsh −6%. **FAIL** on home and marsh. The unchanged previous build also fails on home: −18% (median 16.7 against 20.3). So the gate is currently measuring noise and adaptive-scaling timing, not this change. See D4.
+- Code reverted per the runbook. `baseline.json` is unchanged. A2 is marked BLOCKED on D4.
+
 ## 2026-12-05 — A1 render-resolution cap
 - Main canvas now renders at min(devicePixelRatio, 2) instead of up to 2.5. Scenery layers are built at that cap too.
 - Adaptive step: if the smoothed frame time stays above 20 ms for 2 s, render scale drops 2 → 1.5 → 1.25. It steps back up after 5 s steady at vsync (< 17.5 ms). If it bounces back down within 15 s, the wait before the next step-up doubles, up to 120 s. Frames over 250 ms and hidden-tab time are ignored. Scale changes only resize the main canvas; scenery isn't rebuilt (no reshuffled reeds mid-game). Gameplay is unchanged (still `dt`-based).

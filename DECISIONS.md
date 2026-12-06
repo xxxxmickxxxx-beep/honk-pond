@@ -24,3 +24,12 @@ On 2026-12-05 the unattended run found that `tools/check.py` failed `no_js_error
 - (b) Revert it and treat font-load failures as real failures.
 Blocks: nothing.
 **Answer:**
+
+## D4 — The perf gate is unreliable since A1 (OPEN, blocks A2)
+Found 2026-12-05, run 2. Since A1, `check.py` measures with adaptive render scaling on, and the scale steps down at different moments in each run. The busy-scene fps therefore depends on when the step-downs happened. Run-to-run noise on this machine is ±10–15% anyway, and the gate allows 5%. The unchanged A1 build now measures 18% below `baseline.json` on Home Pond, so every perf item will fail the gate whatever it does.
+- **(a) Recommended:** change `check.py` to call `__honk.setAdaptive(false)` (fixed scale at the cap) for the perf scenes, measure each scene 3 times and take the median, then re-baseline. Optionally add one separate scene that reports the adaptive scale reached, without gating on it.
+- (b) Keep the harness as is, and widen the regression threshold to 15%.
+- (c) Keep both as they are. Perf items stay blocked.
+Also about A2a: option 3 (tint + vignette as one gradient, plus a cached firefly sprite) was neutral in the harness. It's still plausibly a small win on a real GPU, since it saves one full-screen pass and makes 14 fewer gradient objects at night. Should a run ship it after D4 if it passes the fixed gate, or drop A2a and move on to A3?
+Blocks: A2 (and in practice A3, A4 and A7, which are gated on the same numbers).
+**Answer:**
