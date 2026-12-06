@@ -15,7 +15,7 @@ You are a fresh session with no memory of earlier runs. This file plus SPEC.md, 
 5. Verify with `python3 tools/check.py index.html --json /tmp/after.json`. It must PASS, and no perf scene may regress more than 5% against `tools/baseline.json`. If it fails and you can't fix it within the run, discard your code changes (`git checkout -- .`), log the failure in CHANGELOG and DECISIONS, and stop.
 6. If perf improved, copy the new numbers into `tools/baseline.json`.
 7. Check the item off, add a CHANGELOG entry (date, what changed, before/after fps per scene, anything Myk should try on his phone), and commit with a clear message. Push to `main`.
-8. Publish to the dev artifact: first `list_files` on it, then `publish_files` with every served file (`index.html`, plus any manifest, icons, sw or fonts) and a version label matching the backlog ID.
+8. Publish to the dev artifact: first `list_files` on it, then `publish_files` with every served file (`index.html`, plus any manifest, icons, sw or fonts) and a version label matching the backlog ID. If the artifact tools (`mcp__claude-artifacts__*`) aren't available in this session, even after a ToolSearch, skip publishing. The pushed commit is the deliverable. Add `UNPUBLISHED: <commit sha>` to the CHANGELOG entry and say "not published to dev copy" in the notification.
 9. Finish with a push notification, and with SendUserMessage if available, in under 60 words: what changed, the fps delta, and any open decision IDs. No recap of steps.
 
 ## Never
