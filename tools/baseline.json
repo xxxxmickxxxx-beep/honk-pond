@@ -1,0 +1,53 @@
+{
+ "errors": [],
+ "smoke": {
+  "home_running": true,
+  "home_has_birds": true,
+  "winter_running": true,
+  "winter_has_birds": true,
+  "city_running": true,
+  "city_has_birds": true,
+  "marsh_running": true,
+  "marsh_has_birds": true,
+  "free_never_ends": true,
+  "challenge_ends_at_sunset": true,
+  "no_js_errors": true
+ },
+ "perf": {
+  "title_screen": {
+   "frames": 33,
+   "avg_ms": 117.67,
+   "p95_ms": 133.4,
+   "fps": 8.5,
+   "over_33ms": 33
+  },
+  "home_busy": {
+   "frames": 39,
+   "avg_ms": 128.63,
+   "p95_ms": 150,
+   "fps": 7.8,
+   "over_33ms": 39
+  },
+  "winter_busy": {
+   "frames": 39,
+   "avg_ms": 126.06,
+   "p95_ms": 150.1,
+   "fps": 7.9,
+   "over_33ms": 39
+  },
+  "city_busy": {
+   "frames": 39,
+   "avg_ms": 126.06,
+   "p95_ms": 133.4,
+   "fps": 7.9,
+   "over_33ms": 39
+  },
+  "marsh_busy": {
+   "frames": 35,
+   "avg_ms": 140.95,
+   "p95_ms": 166.6,
+   "fps": 7.1,
+   "over_33ms": 35
+  }
+ }
+}

@@ -1,0 +1,19 @@
+# Decision queue
+
+Runs add questions here instead of guessing. Myk answers inline, under **Answer:**, from his phone (GitHub app or web), or tells Claude in chat. A run reads this file first and acts on any new answers.
+
+Format: ID, the question, why it matters, options with a recommendation, what is blocked.
+
+---
+
+## D1 — Where should the installable/offline build live? (OPEN)
+Service workers are refused inside claude.ai artifacts, so a real "install to home screen, works offline" build needs another host.
+- **(a) GitHub Pages from a public repo (recommended).** Free and simple. The game is already public, so you lose little by publishing its source. Each run would deploy to `https://xxxxmickxxxx-beep.github.io/honk-pond/`.
+- (b) GitHub Pages from this private repo. Requires a paid GitHub plan.
+- (c) Keep the artifact only and skip true install. B1–B3 still happen, so a later switch is cheap.
+Blocks: B4.
+**Answer:**
+
+## D2 — Real-device frame rate (OPEN, needs Myk with his phone)
+The harness is relative. After A1 ships to the dev copy, play Home Pond for a minute in Challenge mode and say: smooth / slight stutter / choppy, and whether the phone gets warm. That decides whether A7 is needed.
+**Answer:**
