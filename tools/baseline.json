@@ -15,39 +15,50 @@
  },
  "perf": {
   "title_screen": {
-   "frames": 55,
-   "avg_ms": 72.42,
-   "p95_ms": 100,
-   "fps": 13.8,
-   "over_33ms": 55
+   "frames": 46,
+   "avg_ms": 85.9,
+   "p95_ms": 108.35,
+   "fps": 11.6,
+   "over_33ms": 46
   },
   "home_busy": {
-   "frames": 101,
-   "avg_ms": 49.34,
-   "p95_ms": 83.3,
-   "fps": 20.3,
-   "over_33ms": 69
+   "frames": 43,
+   "avg_ms": 117.75,
+   "p95_ms": 141.65,
+   "fps": 8.5,
+   "over_33ms": 43
   },
   "winter_busy": {
-   "frames": 84,
-   "avg_ms": 59.32,
-   "p95_ms": 83.3,
-   "fps": 16.9,
-   "over_33ms": 80
+   "frames": 40,
+   "avg_ms": 125.95,
+   "p95_ms": 166.7,
+   "fps": 8.0,
+   "over_33ms": 40
   },
   "city_busy": {
-   "frames": 87,
-   "avg_ms": 57.47,
-   "p95_ms": 83.4,
-   "fps": 17.4,
-   "over_33ms": 85
+   "frames": 42,
+   "avg_ms": 117.86,
+   "p95_ms": 141.65,
+   "fps": 8.4,
+   "over_33ms": 42
   },
   "marsh_busy": {
-   "frames": 78,
-   "avg_ms": 63.46,
-   "p95_ms": 83.3,
-   "fps": 15.8,
-   "over_33ms": 76
+   "frames": 39,
+   "avg_ms": 135.2,
+   "p95_ms": 175.0,
+   "fps": 7.4,
+   "over_33ms": 39
   }
- }
+ },
+ "adaptive": {
+  "home_busy": {
+   "frames": 98,
+   "avg_ms": 80.27,
+   "p95_ms": 133.3,
+   "fps": 12.5,
+   "over_33ms": 98,
+   "settled_rs": 1.25
+  }
+ },
+ "note": "D4 harness: scale pinned at cap, median of 3 windows; fps/avg/p95 averaged over 2 runs on 2026-12-07"
 }

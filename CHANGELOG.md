@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-07 — Decisions answered and applied (no game change)
+- D1 (a): GitHub Pages from a public repo. B4 unblocked, with a confirm-before-going-public note.
+- D2: no slowdowns on Myk's phone. A7 dropped.
+- D3 (a): kept the font-error filter fix.
+- D4 (a):  now pins the render scale at the cap for the perf scenes and reports the median of 3 measurement windows per scene. It also has a separate  section, not gated, that lets adaptive scaling run on a busy Home Pond and records where it settles (1.25 under 4× throttle). Two runs now agree within about 10%; before, swings reached 30%.  is refreshed (average of the 2 runs): title 11.7, home 8.5, winter 8.0, city 8.5, marsh 7.4 fps. These are lower than the old baseline because the scale is now fixed at 2× instead of dropping to 1.25×; that's expected, not a regression.
+- A2 unblocked.
+
 ## 2026-12-05 (run 2) — A2a attempted, discarded (no code change shipped)
 - Split A2 into A2a (full-screen gradient work) and A2b (bird, water, sun/moon and prop gradients). Tried A2a three ways:
   1. A cached low-res tint + vignette overlay and a cached sky strip, stretched to the screen. **Slower.** Busy scenes were about 10% down against the previous build: stretched drawImage costs more than the gradients it replaced.
