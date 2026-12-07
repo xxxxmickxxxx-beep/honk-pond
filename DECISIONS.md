@@ -33,3 +33,12 @@ Found 2026-12-05, run 2. Since A1, `check.py` measures with adaptive render scal
 Also about A2a: option 3 (tint + vignette as one gradient, plus a cached firefly sprite) was neutral in the harness. It's still plausibly a small win on a real GPU, since it saves one full-screen pass and makes 14 fewer gradient objects at night. Should a run ship it after D4 if it passes the fixed gate, or drop A2a and move on to A3?
 Blocks: A2 (and in practice A3, A4 and A7, which are gated on the same numbers).
 **Answer:** (a) — Myk, 2026-12-07. Applied the same day: perf scenes pin the scale and take the median of 3 windows, and the baseline is refreshed. A2a option 3 isn't decided; the next run can retry A2 under the fixed gate and ship whatever passes.
+
+## D5 — The perf gate still fails on unchanged code (OPEN)
+Found 2026-12-07 (A2a retry). With D4's fixed harness, the untouched build measured below `tools/baseline.json` on two separate runs today: home 7.9 and 6.4 fps (baseline 8.5, −7% and −25%), winter 7.1 and 6.9 (baseline 8.0, −11% and −14%). The stored baseline was taken on a different machine/session, and this machine's speed drifts between runs. A 5% gate against a stored number can't be passed reliably by anything, including non-perf items like A5/A6.
+- **(a) Recommended:** change `check.py` to A/B in one session: measure `git show HEAD:index.html` and the working copy alternately (e.g. 3 rounds each) in the same browser, and gate on the median ratio (new/old ≥ 0.95). `baseline.json` becomes a record only. Also add a night scene so night-only effects (fireflies, moon) get measured: today's busy scenes are all daytime.
+- (b) Widen the threshold against `baseline.json` to 20%. Simple, but it would miss real regressions of 10–15%.
+- (c) Keep as is. Every item stays blocked in practice.
+Also, A2a: recommend **dropping it** and moving to A2b/A3. Findings today: the exact merged tint+vignette (7 stops) is ~20% *slower* on the title screen than the current code measured side by side; a 2-stop merge is neutral but shifts colours by up to 14/255 at the edges (an art change, so not shipped); the firefly sprite alone is neutral at night and isn't exercised by the gate.
+Blocks: A2 (and in practice every item, because all of them must pass the gate).
+**Answer:**

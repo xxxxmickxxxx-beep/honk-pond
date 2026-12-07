@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-07 (run 2) — A2a retried, discarded (no game change)
+- Retried A2a option 3 under the D4 harness. Before touching code, the unchanged build measured title 12.7, home 7.9, winter 7.1, city 7.9, marsh 7.2 fps (baseline 11.6 / 8.5 / 8.0 / 8.4 / 7.4). It is already below the 5% gate on home and winter.
+- Merged tint + vignette, exact version (7 stops; max 3/255 difference from the current look): PASS on smoke checks, but perf was title 8.6, home 6.7, winter 7.2, city 6.7, marsh 6.3 (−26%/−21%/−10%/−20%/−15% vs baseline). Measured side by side with the old build, the title screen was consistently ~20% slower: many-stop gradients lose Chromium's fast path.
+- 2-stop merged version: neutral on the title screen, but colours drift by up to 14/255 at the screen edges. That's an art change, so it wasn't shipped.
+- Firefly glow sprite alone (original tint + vignette kept): title 11.5, home 7.7, winter 8.0, city 7.9, marsh 6.6 (−1%/−9%/0%/−6%/−11%). **FAIL**. The busy scenes are daytime, so the firefly code doesn't even run there; this is machine noise. A side-by-side night test was within noise.
+- Code reverted per the runbook. `baseline.json` is unchanged. Nothing was published to the dev copy (no game change). A2 is BLOCKED on new decision D5 (fix the gate: same-session A/B; and drop A2a).
+
 ## 2026-12-07 — Decisions answered and applied (no game change)
 - D1 (a): GitHub Pages from a public repo. B4 unblocked, with a confirm-before-going-public note.
 - D2: no slowdowns on Myk's phone. A7 dropped.
