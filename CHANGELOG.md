@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-12 — Bird book, 13 new birds, 3 new ponds (branch `expansion`, not on main)
+- Bird book: 28 pages, each with a portrait drawn by the game's own bird drawers, a true fact, where it lives, and how often it was fed. Unfound birds show as silhouettes. 14 stickers (gentle achievements). Saved in localStorage key `honkpond-book` (new; old keys untouched). Erasing the book takes a 2-second hold.
+- New birds: flamingo, white ibis, roseate spoonbill, whistling duck, Egyptian goose, white pelican, mandarin, black swan, common loon, harlequin duck, hooded merganser, barnacle goose, and the whooping crane (legendary). Each has its own call. Loons and mergansers dive and pop up somewhere else.
+- Rare visitors: every pond has a `rares` table; about 1 flock in 15 is rolled from it. Rare and legendary arrivals get a gold announcement and sparkles.
+- New ponds: Tropical Lagoon (5 birds found), Koi Garden (9), Mountain Lake (13). Locked ponds can always be visited in Free play; Play (challenge) opens once the book has enough birds.
+- End card lists new birds, stickers and unlocked ponds for the round. Bird book is reachable from the title, pause and end screens.
+- `__honk` extended: `book`, `bookShow`, `openBook`, `resetBook`, `logBird`, `setMap`, `buildMaps`, `portrait`.
+- Checked with a Node canvas harness only (no browser here): zero JS errors across all 7 ponds, Free play ran 40 game-minutes with no bites, Challenge reaches sunset, book survives a reload. `tools/check.py` and the perf gate were not run (D5 is still open, and Playwright's browser download is blocked here).
+
 ## 2026-12-07 (run 2) — A2a retried, discarded (no game change)
 - Retried A2a option 3 under the D4 harness. Before touching code, the unchanged build measured title 12.7, home 7.9, winter 7.1, city 7.9, marsh 7.2 fps (baseline 11.6 / 8.5 / 8.0 / 8.4 / 7.4). It is already below the 5% gate on home and winter.
 - Merged tint + vignette, exact version (7 stops; max 3/255 difference from the current look): PASS on smoke checks, but perf was title 8.6, home 6.7, winter 7.2, city 6.7, marsh 6.3 (−26%/−21%/−10%/−20%/−15% vs baseline). Measured side by side with the old build, the title screen was consistently ~20% slower: many-stop gradients lose Chromium's fast path.

@@ -42,3 +42,12 @@ Found 2026-12-07 (A2a retry). With D4's fixed harness, the untouched build measu
 Also, A2a: recommend **dropping it** and moving to A2b/A3. Findings today: the exact merged tint+vignette (7 stops) is ~20% *slower* on the title screen than the current code measured side by side; a 2-stop merge is neutral but shifts colours by up to 14/255 at the edges (an art change, so not shipped); the firefly sprite alone is neutral at night and isn't exercised by the gate.
 Blocks: A2 (and in practice every item, because all of them must pass the gate).
 **Answer:**
+
+
+## D6 — Expansion design calls (OPEN, 2026-12-12)
+Made provisionally so the work could go ahead; any can be changed.
+- Pond unlocks gate only Challenge. Free play can visit every pond from the start, so a toddler is never blocked.
+- Rare roll is 1 in 15 flocks. A 40-minute Free play session on Mountain Lake showed about 2 whooping crane flocks; the legendary may want to be rarer.
+- The Lagoon has fewer Canada geese, so Challenge there is gentler than at Home Pond. Unlock order roughly tracks difficulty, but nothing tunes it.
+- Feed types (corn, peas, bread) are NOT built. Open question for Myk: worth it, or does it clutter a one-tap game for a small child?
+- A book page is recorded on first feed (heron on a fish catch, turtle on a corn snap, bully on feed or shoo).

@@ -55,6 +55,30 @@ body{font:16px/1.4 "Baloo 2",ui-rounded,"SF Pro Rounded",system-ui,sans-serif;co
 .tips{font-size:14px;color:#5b4f3e;text-align:left;display:none;background:#f3ead6;border-radius:14px;padding:10px 12px;margin-top:10px}
 .tips.show{display:block}.tips p{margin:4px 0;font-size:14px}
 .btn-s.hold{background:conic-gradient(var(--accent) calc(var(--p,0) * 1turn),var(--chip) 0)}
+.map{position:relative}
+.map small{display:block;font-size:12px;font-weight:700;color:#8a7a5e}
+.map.lock{background:#f4efe4;color:#7d715d}.map.lock i{filter:grayscale(.75) brightness(1.05)}
+.play:disabled{background:#d8ccb3;color:#6b5d4a;box-shadow:0 5px 0 #b3a68c;font-size:17px}
+.bookbtn{display:block;width:100%;margin:8px 0 2px;border:2px solid #e8a33a;background:#fff6e2;border-radius:14px;font:800 17px/1 inherit;padding:11px;color:var(--ink);pointer-events:auto;min-height:46px}
+.bookcard{max-width:520px}
+.bookbar{height:12px;background:#efe5d0;border-radius:999px;overflow:hidden;margin:4px 0}.bookbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd36b,#e8a33a)}
+.bkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin:10px 0}
+.bk{position:relative;border:2px solid #e8dcc2;background:#fff;border-radius:14px;padding:4px 4px 6px;font:700 12px/1.15 inherit;color:var(--ink);pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:110px}
+.bk img{width:72px;height:72px}.bk.no{background:#f6f1e6;color:#9a8c72}.bk.on{border-color:var(--accent);background:#fff1d2}
+.bk i{position:absolute;left:6px;top:6px;width:9px;height:9px;border-radius:50%}
+.bk em{position:absolute;right:4px;top:4px;background:#e8453c;color:#fff;font-style:normal;font-size:10px;border-radius:999px;padding:1px 6px}
+.t-common{background:#9fbf7a}.t-uncommon{background:#5fa6d6}.t-rare{background:#b07ad6}.t-legendary{background:linear-gradient(135deg,#ffe27a,#e8a33a)}
+.tier{display:inline-block;margin-left:8px;color:#fff;font-size:12px;border-radius:999px;padding:1px 8px;vertical-align:2px}
+.bkdetail{min-height:60px;text-align:left;background:#f6efdf;border-radius:16px;padding:8px}
+.bkd{display:flex;gap:10px;align-items:flex-start}.bkd img{width:96px;height:96px;flex:none;background:#fffaee;border-radius:12px}
+.bkd b{font-size:19px}.bkd p{margin:4px 0;font-size:15px}.bkd .sub{font-size:13px}.bkhint{text-align:center;margin:16px 0}
+.card h3{margin:14px 0 6px;font-size:20px}
+.bkstk{display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:left}
+.st{display:flex;gap:8px;align-items:center;background:#fff;border:2px solid #efe3c8;border-radius:12px;padding:5px 8px;font-weight:700;font-size:14px;line-height:1.15}
+.st span{font-size:24px}.st small{display:block;font-weight:600;font-size:12px;color:#7d715d}.st.no{opacity:.55}.st.no span{filter:grayscale(1)}
+.endnew{background:#f3fbf6;border-radius:14px;padding:6px 10px;margin:8px 0;font-size:15px;display:none}.endnew.show{display:block}
+.endnew img{width:44px;height:44px;vertical-align:middle}
+.erase{font-size:13px;padding:8px 14px;min-height:36px;color:#8a7a5e;background:linear-gradient(90deg,rgba(217,83,79,.25) calc(var(--p,0)*100%),transparent 0)}
 .kidhint{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 54px);background:var(--chip);border-radius:12px;padding:4px 10px;font-weight:700;font-size:14px;display:none}
 </style>
 </head>
@@ -81,8 +105,10 @@ body{font:16px/1.4 "Baloo 2",ui-rounded,"SF Pro Rounded",system-ui,sans-serif;co
       <li><b>Tap</b> to toss corn. Fed birds leave happy; <b>starving</b> geese come for your ankles.</li>
       <li>Tap the big <b>bully</b> to shoo him. Families and rare visitors are worth extra.</li>
       <li>Survive until sunset.</li>
+      <li>Every bird you feed goes in your <b>bird book</b>. Find more birds to open new ponds.</li>
     </ul>
     <div class="maps" id="maps"></div>
+    <button class="bookbtn" id="bookOpen">Bird book</button>
     <div class="btns"><button class="play" id="go">Play</button><button class="play alt" id="goFree">Free play</button></div>
     <p class="sub">Free play: nobody gets bitten, fewer geese, and the days never end. Made for little hands.</p>
     <div class="links"><button class="ghost fsbtn">Full screen</button><button class="ghost lockbtn">Lock phone to game</button></div>
@@ -94,7 +120,7 @@ body{font:16px/1.4 "Baloo 2",ui-rounded,"SF Pro Rounded",system-ui,sans-serif;co
 <div class="ov" id="paused">
   <div class="card"><h2>Paused</h2><p class="sub">The geese are waiting. Impatiently.</p>
     <button class="play" id="resume">Resume</button>
-    <div class="links"><button class="ghost fsbtn">Full screen</button><button class="ghost" id="snd">Sound: on</button><button class="ghost" id="quit">Quit to title</button></div>
+    <div class="links"><button class="ghost fsbtn">Full screen</button><button class="ghost" id="snd">Sound: on</button><button class="ghost" id="pBook">Bird book</button><button class="ghost" id="quit">Quit to title</button></div>
     <div class="links"><button class="ghost lockbtn">Lock phone to game</button></div>
     <div class="tips"></div></div>
 </div>
@@ -105,7 +131,24 @@ body{font:16px/1.4 "Baloo 2",ui-rounded,"SF Pro Rounded",system-ui,sans-serif;co
     <h2 id="endTitle">Sunset</h2>
     <p class="sub" id="endSub"></p>
     <div class="stats" id="endStats"></div>
+    <div class="endnew" id="endNew"></div>
     <div class="btns"><button class="play" id="again">Play again</button><button class="play alt" id="toTitle">Menu</button></div>
+    <div class="links"><button class="ghost" id="eBook">Bird book</button></div>
+  </div>
+</div>
+
+<div class="ov" id="book">
+  <div class="card bookcard">
+    <h2>Bird book</h2>
+    <p class="sub" id="bookSub"></p>
+    <div class="bookbar"><i id="bookfill"></i></div>
+    <p class="sub" id="bookNext"></p>
+    <div class="bkdetail" id="bkDetail"></div>
+    <div class="bkgrid" id="bkGrid"></div>
+    <h3>Stickers</h3>
+    <div class="bkstk" id="bkStk"></div>
+    <button class="play" id="bookBack">Back</button>
+    <div class="links"><button class="ghost erase" id="bookErase">Hold to erase the book</button></div>
   </div>
 </div>
 
@@ -114,7 +157,7 @@ body{font:16px/1.4 "Baloo 2",ui-rounded,"SF Pro Rounded",system-ui,sans-serif;co
 'use strict';
 // ---------- setup ----------
 const cv = document.getElementById('c');
-const ctx = cv.getContext('2d');
+let ctx = cv.getContext('2d');
 let W = 0, H = 0, DPR = 1, U = 1;            // U = base unit scale; DPR = scenery-layer scale (the cap)
 // render scale: main canvas resolution. Capped at 2, with adaptive steps down when frames run slow.
 let RS = 1, RS_LV = [1], rsIdx = 0, rsAuto = true, ftAvg = 16.7, slowT = 0, fastT = 0, upHold = 5, sinceUp = 99;
@@ -133,22 +176,37 @@ const MAPS = {
            grass: ['#6c9a4a', '#5f9142', '#3f7631'], patch: ['rgba(120,170,70,.18)', 'rgba(40,80,30,.14)'], blade: ['rgba(30,70,25,.35)', 'rgba(170,210,110,.35)'], blades: 2600,
            shore: ['#7d6a45', '#5e5236'], reed: ['#4c7a34', '#6a9a3e', '#6b4226'], reeds: 70, cat: .35, pads: 9, fg: ['#2f6626', '#3e7c2e', '#5a9a3a'], pine: .45, life: true,
            swatch: 'linear-gradient(#a9d3ee 0 34%,#4f9aa6 34% 68%,#5f9142 68%)',
-           weights: {adult: 64, duck: 14, mallard: 12, coot: 4, heron: 3, crane: 1, swan: 1, pigeon: 1}},
+           weights: {adult: 64, duck: 14, mallard: 12, coot: 4, heron: 3, crane: 1, swan: 1, pigeon: 1}, rares: {mandarin: 2, merganser: 1, egyptian: 1}},
   winter: {name: 'Winter Pond', pond: [.05, .04, .02], strip: '#dfe7ee', hills: [['#cfdae6', '#bccbd9'], ['#a9bccb', '#94aabb']],
            grass: ['#eef3f7', '#e3eaf0', '#cfdae4'], patch: ['rgba(255,255,255,.5)', 'rgba(150,170,195,.16)'], blade: ['rgba(110,100,70,.45)', 'rgba(255,255,255,.6)'], blades: 700,
            shore: ['#f6f9fb', '#d4e0ea'], reed: ['#a68c5c', '#c2a874', '#5a3d24'], reeds: 34, cat: .4, pads: 0, fg: ['#9c8a62', '#b8a47a', '#e9eef3'], pine: .55, life: false,
            swatch: 'linear-gradient(#cdd8e4 0 34%,#8fb0c6 34% 68%,#eef3f7 68%)',
-           weights: {adult: 55, snow: 18, mallard: 10, swan: 5, crane: 4, coot: 3, heron: 3}},
+           weights: {adult: 55, snow: 18, mallard: 10, swan: 5, crane: 4, coot: 3, heron: 3}, rares: {barnacle: 3, harlequin: 1, loon: 1}},
   city:   {name: 'City Park', pond: [.022, .014, .008], strip: '#5d8f45', hills: [['#9fb3b6', '#8ea3a5'], ['#6d9472', '#5a8060']],
            grass: ['#76a84e', '#68a046', '#4a8436'], patch: ['rgba(140,190,80,.12)', 'rgba(40,90,30,.10)'], blade: ['rgba(30,80,25,.3)', 'rgba(180,220,120,.3)'], blades: 2200,
            shore: ['#b3aea2', '#8f8a7e'], reed: ['#4c7a34', '#6a9a3e', '#6b4226'], reeds: 16, cat: .35, pads: 6, fg: ['#356e2a', '#448432', '#5fa03e'], pine: .2, life: true,
            swatch: 'linear-gradient(#9fb3c6 0 20%,#7d8a99 20% 34%,#4f9aa6 34% 68%,#d8ccb3 68% 76%,#68a046 76%)',
-           weights: {adult: 45, mallard: 35, coot: 8, pigeon: 5, duck: 4, heron: 2, swan: 1}},
+           weights: {adult: 45, mallard: 35, coot: 8, pigeon: 5, duck: 4, heron: 2, swan: 1}, rares: {mandarin: 2, egyptian: 2, blackswan: 1}},
   marsh:  {name: 'Autumn Marsh', pond: [.09, .065, .04], strip: '#8c8544', hills: [['#c2ad84', '#ab9870'], ['#8f7f4c', '#776a3d']],
            grass: ['#b0a457', '#9b9248', '#6e6a32'], patch: ['rgba(210,170,80,.2)', 'rgba(90,80,30,.16)'], blade: ['rgba(90,80,30,.4)', 'rgba(230,200,120,.35)'], blades: 2600,
            shore: ['#6e5c3a', '#4f4329'], reed: ['#8f8a3f', '#b9a45a', '#5c3a20'], reeds: 150, cat: .5, pads: 4, fg: ['#7a6a2c', '#9a8a3a', '#c2a64e'], pine: .3, life: true,
            swatch: 'linear-gradient(#f0c890 0 22%,#d9772b 22% 34%,#6f8a6a 34% 68%,#b0a457 68%)',
-           weights: {adult: 40, crane: 16, duck: 16, mallard: 10, coot: 6, heron: 6, swan: 3, snow: 3}},
+           weights: {adult: 40, crane: 16, duck: 16, mallard: 10, coot: 6, heron: 6, swan: 3, snow: 3}, rares: {pelican: 2, merganser: 2, whooping: 1}},
+  lagoon: {name: 'Tropical Lagoon', need: 5, pond: [.07, .05, .03], strip: '#efe0b2', sea: true, palm: true, hills: [['#9ad7e0', '#6cc3cf'], ['#3fa9b8', '#2a93a6']],
+           grass: ['#e3d39a', '#d6c585', '#a9bb63'], patch: ['rgba(255,248,215,.3)', 'rgba(110,160,70,.18)'], blade: ['rgba(90,125,40,.4)', 'rgba(255,250,220,.45)'], blades: 900,
+           shore: ['#f4e7bd', '#e6d29c'], reed: ['#5f9a3a', '#7cb24a', '#6b4a26'], reeds: 22, cat: .1, pads: 4, fg: ['#4f8f34', '#64a83e', '#8cc152'], pine: 0, life: true,
+           swatch: 'linear-gradient(#8fd3f0 0 26%,#3fb3c4 26% 36%,#45c2c0 36% 68%,#e9d8a6 68%)',
+           weights: {flamingo: 30, ibis: 16, whistler: 16, adult: 16, egyptian: 8, coot: 6, heron: 4}, rares: {spoonbill: 3, pelican: 2}},
+  garden: {name: 'Koi Garden', need: 9, pond: [.03, .05, .02], strip: '#5f8a4a', blossom: true, koi: true, hills: [['#aab9aa', '#99aa98'], ['#70906b', '#5d7d59']],
+           grass: ['#7aa65a', '#6c9a4e', '#4c7c3a'], patch: ['rgba(150,190,90,.16)', 'rgba(40,80,30,.12)'], blade: ['rgba(30,70,25,.3)', 'rgba(180,220,120,.3)'], blades: 1800,
+           shore: ['#a39d90', '#827c70'], reed: ['#5c8a3a', '#7aa64a', '#6b4226'], reeds: 18, cat: .15, pads: 12, fg: ['#3a6e2c', '#4a8434', '#6aa448'], pine: .35, life: true,
+           swatch: 'linear-gradient(#f6d6e2 0 30%,#f2a6c0 30% 40%,#4f9a8e 40% 70%,#6c9a4e 70%)',
+           weights: {adult: 30, mandarin: 26, mallard: 14, duck: 10, coot: 6, pigeon: 4, heron: 3, swan: 3}, rares: {blackswan: 3, egyptian: 1}},
+  mountain: {name: 'Mountain Lake', need: 13, pond: [.05, .03, .03], strip: '#4f7a4a', peaks: true, lupine: true, hills: [['#7f9a86', '#6f8c78'], ['#537556', '#446648']],
+           grass: ['#7fa65a', '#6f9a4c', '#4f7f3a'], patch: ['rgba(140,180,80,.16)', 'rgba(40,80,30,.12)'], blade: ['rgba(30,70,25,.32)', 'rgba(190,220,130,.3)'], blades: 2200,
+           shore: ['#8d877b', '#6c665c'], reed: ['#5a8a3a', '#78a448', '#6b4226'], reeds: 26, cat: .25, pads: 3, fg: ['#2f6626', '#3e7c2e', '#5a9a3a'], pine: .9, life: true,
+           swatch: 'linear-gradient(#bcd6f0 0 16%,#f4f7fa 16% 22%,#8a9db3 22% 36%,#2f6f9a 36% 68%,#6f9a4c 68%)',
+           weights: {adult: 30, loon: 18, harlequin: 12, mallard: 12, coot: 6, merganser: 4, heron: 3, crane: 3}, rares: {barnacle: 2, whooping: 1}},
 };
 let mapId = 'home'; try { mapId = localStorage.getItem('honkpond-map') || 'home'; } catch (e) {} if (!MAPS[mapId]) mapId = 'home';
 let M = MAPS[mapId];
@@ -211,6 +269,16 @@ function buildScenery() {
     hills.push(pts);
   }
   const [fc, fx] = mkCanvas(W, HOR + 4);
+  if (M.peaks) { // snowy mountains behind the hills
+    const n = Math.max(3, Math.round(W / (150 * U)));
+    for (let L = 0; L < 2; L++) for (let i = -1; i <= n; i++) {
+      const px = (i + (L ? 0.5 : 0) + rnd(-.15, .15)) * W / n, ph = Math.min(HOR - 10, (L ? rnd(70, 105) : rnd(100, 150)) * U), pw = rnd(70, 110) * U, top = HOR - 20 * U - ph;
+      fx.fillStyle = L ? '#8a9db3' : '#a9b8cb'; fx.beginPath(); fx.moveTo(px - pw, HOR); fx.lineTo(px - pw * 0.15, top + 6 * U); fx.lineTo(px, top); fx.lineTo(px + pw * 0.2, top + 8 * U); fx.lineTo(px + pw, HOR); fx.closePath(); fx.fill();
+      fx.fillStyle = 'rgba(60,80,110,.18)'; fx.beginPath(); fx.moveTo(px, top); fx.lineTo(px + pw * 0.2, top + 8 * U); fx.lineTo(px + pw, HOR); fx.lineTo(px + pw * 0.15, HOR); fx.closePath(); fx.fill();
+      const sc = ph * 0.3; fx.fillStyle = '#f6f9fc'; fx.beginPath(); fx.moveTo(px - pw * 0.15 * (sc / ph) * 6, top + sc); fx.lineTo(px - pw * 0.15, top + 6 * U); fx.lineTo(px, top); fx.lineTo(px + pw * 0.2, top + 8 * U); fx.lineTo(px + pw * 0.26, top + sc);
+      for (let k = 4; k >= 0; k--) fx.lineTo(px + pw * (0.26 - k * 0.0) - (4 - k) * pw * 0.11, top + sc + (k % 2 ? 7 : -2) * U); fx.closePath(); fx.fill();
+    }
+  }
   hills.forEach((pts, L) => {
     fx.beginPath(); fx.moveTo(-20, HOR + 4); pts.forEach(p => fx.lineTo(p[0], p[1])); fx.lineTo(W + 20, HOR + 4); fx.closePath();
     const g = fx.createLinearGradient(0, HOR - 60 * U, 0, HOR); g.addColorStop(0, M.hills[L][0]); g.addColorStop(1, M.hills[L][1]);
@@ -228,12 +296,21 @@ function buildScenery() {
       bx += bw + rnd(-4, 6) * U;
     }
   }
+  if (M.sea) { // open sea on the horizon with a little island
+    const sy = HOR - 30 * U, g2 = fx.createLinearGradient(0, sy, 0, HOR); g2.addColorStop(0, '#5cc6d6'); g2.addColorStop(1, '#2fa3b8');
+    fx.fillStyle = g2; fx.fillRect(0, sy, W, HOR - sy + 4);
+    fx.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < 40; i++) fx.fillRect(rnd(0, W), rnd(sy + 3, HOR), rnd(6, 16) * U, 1);
+    const ix = W * rnd(0.62, 0.8); fx.fillStyle = '#e9d8a6'; fx.beginPath(); fx.ellipse(ix, sy + 7 * U, 46 * U, 7 * U, 0, Math.PI, TAU); fx.fill();
+    fx.fillStyle = '#5e9a42'; fx.beginPath(); fx.ellipse(ix + 6 * U, sy + 4 * U, 28 * U, 8 * U, 0, Math.PI, TAU); fx.fill();
+    drawTree(fx, {x: ix - 8 * U, h: 34 * U, kind: 'palm', w: 16 * U, shade: 0, hue: 0, lean: -0.25}, sy + 4 * U);
+    drawTree(fx, {x: ix + 14 * U, h: 28 * U, kind: 'palm', w: 14 * U, shade: 4, hue: 0, lean: 0.3}, sy + 3 * U);
+  }
   trees = [];
   let x = -10;
   while (x < W + 20) {
-    const kind = Math.random() < M.pine ? 'pine' : 'leaf', h = rnd(26, 52) * U;
-    trees.push({x, h, kind, w: (kind === 'pine' ? rnd(10, 15) : rnd(16, 26)) * U, shade: rnd(-12, 12), hue: rnd(0, 34)});
-    x += rnd(9, 20) * U;
+    const kind = M.palm ? (Math.random() < .55 ? 'palm' : 'leaf') : Math.random() < M.pine ? 'pine' : 'leaf', h = rnd(26, 52) * U * (M.palm ? 1.15 : 1);
+    trees.push({x, h, kind, w: (kind === 'pine' ? rnd(10, 15) : rnd(16, 26)) * U, shade: rnd(-12, 12), hue: rnd(0, 34), lean: rnd(-.35, .35)});
+    x += rnd(9, 20) * U * (M.palm ? 1.8 : 1);
   }
   trees.sort((a, b) => a.h - b.h);
   for (const t of trees) drawTree(fx, t, HOR + 2);
@@ -280,6 +357,23 @@ function buildScenery() {
       if (inPond(bx, y, -0.05)) continue;
       gx.fillStyle = cols[i % 4]; gx.beginPath(); gx.ellipse(bx, y, 3.2 * s, 1.5 * s, rnd(0, 3), 0, TAU); gx.fill();
     }
+  } else if (M.sea) { // shells and starfish on the sand
+    for (let i = 0; i < 46; i++) {
+      const y = rnd(HOR + 10, H), sc = persp(y), bx = rnd(0, W); if (inPond(bx, y, -0.06)) continue;
+      if (i % 5 === 0) { gx.fillStyle = '#ef8a5a'; gx.beginPath(); for (let k = 0; k < 10; k++) { const r = (k % 2 ? 1.6 : 4) * sc, a = k / 10 * TAU - Math.PI / 2; gx.lineTo(bx + Math.cos(a) * r, y + Math.sin(a) * r * 0.6); } gx.fill(); }
+      else { gx.fillStyle = ['#fff5e6', '#f6d6c4', '#efe2c8'][i % 3]; gx.beginPath(); gx.ellipse(bx, y, 2.6 * sc, 1.6 * sc, rnd(-.5, .5), 0, TAU); gx.fill(); }
+    }
+  } else if (M.blossom) { // fallen petals and a stepping-stone path
+    for (let i = 0; i < 120; i++) { const y = rnd(HOR + 6, H), sc = persp(y), bx = rnd(0, W); if (inPond(bx, y, -0.05)) continue; gx.fillStyle = ['#f7c6d6', '#f2a6c0', '#fde4ec'][i % 3]; gx.beginPath(); gx.ellipse(bx, y, 2.2 * sc, 1.2 * sc, rnd(0, 3), 0, TAU); gx.fill(); }
+    for (let i = 0; i < 7; i++) { const y = lerp(H * 0.82, H * 0.98, i / 6), bx = W * (0.12 + 0.05 * Math.sin(i * 1.3)) + i * W * 0.02, sc = persp(y); gx.fillStyle = '#9c968a'; gx.beginPath(); gx.ellipse(bx, y, 13 * sc, 5 * sc, 0, 0, TAU); gx.fill(); gx.fillStyle = '#b9b3a6'; gx.beginPath(); gx.ellipse(bx - 1 * sc, y - 1.2 * sc, 11 * sc, 3.6 * sc, 0, 0, TAU); gx.fill(); }
+  } else if (M.lupine) { // lupines and scattered stones
+    for (let i = 0; i < 70; i++) {
+      const y = rnd(HOR + 8, H), sc = persp(y), bx = rnd(0, W); if (inPond(bx, y, -0.07)) continue;
+      if (i % 4 === 0) { gx.fillStyle = '#8f8a80'; gx.beginPath(); gx.ellipse(bx, y, 5 * sc, 3 * sc, 0, Math.PI, TAU); gx.fill(); continue; }
+      const col = ['#7b6ad6', '#a37ee0', '#f2f0fa', '#e48ab8'][i % 4], h = rnd(9, 15) * sc;
+      gx.strokeStyle = '#4f7a3a'; gx.lineWidth = 0.8 * sc; gx.beginPath(); gx.moveTo(bx, y); gx.lineTo(bx, y - h); gx.stroke();
+      gx.fillStyle = col; for (let k = 0; k < 6; k++) { gx.beginPath(); gx.arc(bx + (k % 2 ? 1 : -1) * 0.9 * sc, y - h * 0.4 - k * h * 0.11, (1.5 - k * 0.15) * sc, 0, TAU); gx.fill(); }
+    }
   } else if (mapId === 'winter') {
     for (let i = 0; i < 260; i++) { const y = rnd(HOR, H), s = persp(y); gx.fillStyle = 'rgba(255,255,255,.9)'; gx.fillRect(rnd(0, W), y, 1.1 * s, 1.1 * s); }
   }
@@ -312,6 +406,9 @@ function buildScenery() {
   const putProp = (k, x, y) => { let yy = y; while (inPond(x, yy, -0.07) && yy < H) yy += 8; if (yy < H - 10) props.push({k, x, y: yy}); };
   if (mapId === 'city') { farProp('lamp', W * 0.2, 12); farProp('lamp', W * 0.8, 12); farProp('bench', W * 0.6, 13); props.push({k: 'fountain', x: POND.cx, y: POND.cy - POND.ry * 0.6}); }
   if (mapId === 'winter') { farProp('snowman', W * 0.28, 8); }
+  if (mapId === 'lagoon') { putProp('palm', W * 0.9, H * 0.9); farProp('hut', W * 0.18, 10); }
+  if (mapId === 'garden') { farProp('bridge', W * 0.7, 2); putProp('lantern', W * 0.86, H * 0.86); farProp('lantern', W * 0.32, 10); }
+  if (mapId === 'mountain') { farProp('cabin', W * 0.24, 10); putProp('rock', W * 0.88, H * 0.88); putProp('rock', W * 0.08, H * 0.93); }
   if (mapId === 'marsh') { putProp('hay', W * 0.85, H * 0.86); putProp('pumpkin', W * 0.1, H * 0.9); putProp('pumpkin', W * 0.19, H * 0.92); }
   // foreground tufts
   blades = [];
@@ -331,6 +428,18 @@ function drawTree(c, t, gy) {
     for (let k = 0; k < 6; k++) { const by = gy - t.h * (0.35 + k * 0.09), d = (k % 2 ? 1 : -1) * t.w * (0.5 - k * 0.05); c.beginPath(); c.moveTo(t.x + d * 0.3, by - t.h * 0.05); c.lineTo(t.x + d * 0.8, by - t.h * 0.15); c.stroke(); }
     return;
   }
+  if (t.kind === 'palm') {
+    const tx = t.x + t.lean * t.h * 0.6, ty = gy - t.h;
+    c.strokeStyle = '#8a6a44'; c.lineCap = 'round'; c.lineWidth = 2.6 * U * (t.fat || 1); c.beginPath(); c.moveTo(t.x, gy); c.quadraticCurveTo(t.x + t.lean * t.h * 0.1, gy - t.h * 0.5, tx, ty); c.stroke();
+    c.strokeStyle = 'rgba(70,50,30,.45)'; c.lineWidth = 0.8 * U; for (let k = 1; k < 7; k++) { const q = k / 7, bx = lerp(t.x, tx, q * q), by = lerp(gy, ty, q); c.beginPath(); c.moveTo(bx - 1.3 * U, by); c.lineTo(bx + 1.3 * U, by - 0.6 * U); c.stroke(); }
+    for (let k = 0; k < 7; k++) {
+      const a = -Math.PI / 2 + (k - 3) * 0.48 + (k > 3 ? 0.2 : k < 3 ? -0.2 : 0), L = t.w * (1.1 + (k % 2) * 0.2), ex = tx + Math.cos(a) * L, ey = ty + Math.sin(a) * L * 0.55 + L * 0.35;
+      c.strokeStyle = `hsl(${118 + t.shade * .4},${42}%,${30 + (k % 3) * 4}%)`; c.lineWidth = 3.4 * U * (t.fat || 1);
+      c.beginPath(); c.moveTo(tx, ty); c.quadraticCurveTo(tx + Math.cos(a) * L * 0.6, ty + Math.sin(a) * L * 0.6 - 6 * U, ex, ey); c.stroke();
+    }
+    c.fillStyle = '#6b4a26'; for (const d of [-1.6, 1.6]) { c.beginPath(); c.arc(tx + d * U, ty + 2 * U, 1.8 * U, 0, TAU); c.fill(); }
+    return;
+  }
   c.fillStyle = '#3e2f22'; c.fillRect(t.x - 1.5 * U, gy - t.h * .3, 3 * U, t.h * .3);
   if (t.kind === 'pine') {
     for (let k = 0; k < 3; k++) {
@@ -342,7 +451,7 @@ function drawTree(c, t, gy) {
       if (mapId === 'winter') { c.fillStyle = 'rgba(250,252,255,.92)'; c.beginPath(); c.moveTo(t.x - w * .45, y0 - t.h * .23); c.lineTo(t.x, y0 - t.h * .42); c.lineTo(t.x + w * .5, y0 - t.h * .22); c.quadraticCurveTo(t.x, y0 - t.h * .27, t.x - w * .45, y0 - t.h * .23); c.fill(); }
     }
   } else {
-    const fall = mapId === 'marsh', hue = fall ? 14 + t.hue : 105 + sh, sat = fall ? 66 : mapId === 'city' ? 40 : 32, lit = fall ? 44 + sh * .3 : 26 + sh * .3;
+    const fall = mapId === 'marsh', bl = M.blossom && t.hue > 12, hue = bl ? 335 + sh * .3 : fall ? 14 + t.hue : 105 + sh, sat = bl ? 62 : fall ? 66 : mapId === 'city' ? 40 : 32, lit = bl ? 80 + sh * .25 : fall ? 44 + sh * .3 : 26 + sh * .3;
     for (let k = 0; k < 6; k++) {
       const a = k / 6 * TAU, bx = t.x + Math.cos(a) * t.w * .45, by = gy - t.h * .62 + Math.sin(a) * t.h * .22;
       c.fillStyle = `hsl(${hue},${sat}%,${lit}%)`;
@@ -371,6 +480,9 @@ function toRGB(c) { return c[0] === '#' ? hex(c) : c.match(/\d+/g).slice(0, 3).m
 function mixC(a, b, t) { const A = toRGB(a), B = toRGB(b); return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], t))).join(',')})`; }
 function mapPal(P) {
   if (mapId === 'winter') { P.top = mixC(P.top, '#c5d0dc', .35); P.bot = mixC(P.bot, '#e6ecf2', .35); P.wt = mixC(P.wt, '#b9cddb', .35); P.wb = mixC(P.wb, '#56738a', .3); }
+  else if (mapId === 'lagoon') { P.wt = mixC(P.wt, '#8fe6dc', .45); P.wb = mixC(P.wb, '#1f9aa0', .4); P.top = mixC(P.top, '#4fb4ea', .2); }
+  else if (mapId === 'garden') { P.wt = mixC(P.wt, '#9fcfbf', .25); P.wb = mixC(P.wb, '#2f6a5e', .25); P.bot = mixC(P.bot, '#f8dce6', .2); }
+  else if (mapId === 'mountain') { P.wt = mixC(P.wt, '#8cc0de', .35); P.wb = mixC(P.wb, '#1d4f78', .4); P.top = mixC(P.top, '#5aa0e0', .15); }
   else if (mapId === 'marsh') { P.wt = mixC(P.wt, '#a7a56a', .3); P.wb = mixC(P.wb, '#3f4f2a', .3); P.bot = mixC(P.bot, '#f3c58a', .15); }
   return P;
 }
@@ -425,7 +537,7 @@ const sfx = {
   flap: () => { for (let i = 0; i < 4; i++) noise(0.08, 'lowpass', 700, 0.6, 0.06, i * 0.11); },
   chime: () => { if (!AC || muted) return; [784, 1175].forEach((f, i) => { const t = AC.currentTime + i * 0.09, o = AC.createOscillator(), g = AC.createGain(); o.type = 'triangle'; o.frequency.value = f; env(g, t, 0.01, 0.08, 0.35); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.4); }); },
   bite: () => { honk(0.7, 1.2); noise(0.2, 'lowpass', 400, 1, 0.3); },
-  peep: () => { if (!AC || muted) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(2400, t); o.frequency.exponentialRampToValueAtTime(3200, t + 0.07); env(g, t, 0.005, 0.04, 0.08); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.12); },
+  peep: (p = 1) => { if (!AC || muted) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(2400 * p, t); o.frequency.exponentialRampToValueAtTime(3200 * p, t + 0.07); env(g, t, 0.005, 0.04, 0.08); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.12); },
   duck: (p = 1) => { if (!AC || muted) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(), v = AC.createOscillator(), vg = AC.createGain();
     o.type = 'triangle'; o.frequency.setValueAtTime(650 * p, t); o.frequency.exponentialRampToValueAtTime(1500 * p, t + 0.28);
     v.frequency.value = 28; vg.gain.value = 40; v.connect(vg); vg.connect(o.frequency);
@@ -434,11 +546,23 @@ const sfx = {
   coot: () => { if (!AC || muted) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter(); o.type = 'square'; o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(380, t + 0.07); f.type = 'lowpass'; f.frequency.value = 1500; env(g, t, 0.005, 0.05, 0.07); o.connect(f); f.connect(g); g.connect(master); o.start(t); o.stop(t + 0.1); },
   coo: () => { if (!AC || muted) return; [0, 0.34].forEach((d, i) => { const t = AC.currentTime + d, o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(330, t); o.frequency.linearRampToValueAtTime(i ? 300 : 365, t + 0.12); o.frequency.linearRampToValueAtTime(290, t + 0.28); env(g, t, 0.04, 0.08, 0.26); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.34); }); },
   trumpet: () => { honk(0.62, 1.1); honk(0.6, 1.1, 0.28); },
-  bugle: () => { if (!AC || muted) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(), am = AC.createOscillator(), ag = AC.createGain(), f = AC.createBiquadFilter(), g2 = AC.createGain();
-    o.type = 'sawtooth'; o.frequency.setValueAtTime(560, t); o.frequency.linearRampToValueAtTime(610, t + 0.3); o.frequency.linearRampToValueAtTime(540, t + 0.75);
-    am.frequency.value = 24; ag.gain.value = 0.5; g2.gain.value = 0.5; am.connect(ag); ag.connect(g2.gain); f.type = 'bandpass'; f.frequency.value = 1200; f.Q.value = 2;
+  bugle: (p = 1) => { if (!AC || muted) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(), am = AC.createOscillator(), ag = AC.createGain(), f = AC.createBiquadFilter(), g2 = AC.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(560 * p, t); o.frequency.linearRampToValueAtTime(610 * p, t + 0.3); o.frequency.linearRampToValueAtTime(540 * p, t + 0.75);
+    am.frequency.value = 24; ag.gain.value = 0.5; g2.gain.value = 0.5; am.connect(ag); ag.connect(g2.gain); f.type = 'bandpass'; f.frequency.value = 1200 * p; f.Q.value = 2;
     env(g, t, 0.03, 0.12, 0.75); o.connect(f); f.connect(g2); g2.connect(g); g.connect(master); o.start(t); am.start(t); o.stop(t + 0.85); am.stop(t + 0.85); },
-  croak: () => noise(0.35, 'bandpass', 420, 2.5, 0.22),
+  croak: (p = 1) => noise(0.35, 'bandpass', 420 * p, 2.5, 0.22),
+  gabble: () => { honk(1.55, .5); honk(1.72, .45, 0.12); honk(1.6, .45, 0.25); },
+  grunt: (p = 1) => { noise(0.22, 'bandpass', 260 * p, 4, 0.28); noise(0.16, 'bandpass', 300 * p, 4, 0.2, 0.2); },
+  whistle: () => { if (!AC || muted) return; [[0, 1900, 2400], [0.15, 2300, 2050], [0.27, 2100, 2500]].forEach(([d, a, b]) => { const t = AC.currentTime + d, o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + 0.1); env(g, t, 0.01, 0.05, 0.1); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.14); }); },
+  wail: () => { if (!AC || muted) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(), v = AC.createOscillator(), vg = AC.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(480, t); o.frequency.linearRampToValueAtTime(760, t + 0.45); o.frequency.setValueAtTime(760, t + 0.9); o.frequency.linearRampToValueAtTime(640, t + 1.3);
+    v.frequency.value = 6; vg.gain.value = 9; v.connect(vg); vg.connect(o.frequency);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07, t + 0.2); g.gain.setValueAtTime(0.07, t + 1.05); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
+    o.connect(g); g.connect(master); o.start(t); v.start(t); o.stop(t + 1.45); v.stop(t + 1.45); },
+  egypt: () => { honk(1.25, .7); noise(0.25, 'highpass', 2600, 0.8, 0.06, 0.18); },
+  yap: () => { honk(1.55, .6); honk(1.48, .6, 0.11); honk(1.6, .5, 0.22); },
+  bswan: () => { honk(0.95, .7); honk(1.08, .6, 0.24); },
+
   bird: () => { if (!AC || muted) return; const b = rnd(2600, 4200); for (let i = 0; i < 3; i++) { const t = AC.currentTime + i * 0.12, o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(b, t); o.frequency.exponentialRampToValueAtTime(b * rnd(.7, 1.3), t + 0.08); env(g, t, 0.005, 0.018, 0.08); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.12); } },
 };
 
@@ -449,6 +573,170 @@ let mode = 'challenge', FREE = false, started = false, score = 0, hearts = 3, ba
 let fountT = 0, spawnT = 0, nextBully = 35, nextFamily = 14, happyCount = 0, bites = 0, birdT = 4, fishT = 6, gid = 0;
 function loadBest() { try { return +localStorage.getItem('honkpond-best-' + mapId) || (mapId === 'home' ? +localStorage.getItem('honkpond-best') || 0 : 0); } catch (e) { return 0; } }
 let best = loadBest();
+// ---------- bird book (catalog), stickers, pond unlocks ----------
+// Each page: key (what the game records), the bird it draws, rarity, and a true fact.
+const BIRDS = [
+  ['adult', {name: 'Canada goose', tier: 'common', fact: 'Canada geese usually keep the same mate for life, and they fly in a V so each bird gets a lift from the one in front.'}],
+  ['gosling', {name: 'Gosling', tier: 'common', any: true, fact: 'Goslings can walk, swim and find food within a day or two of hatching, and they follow their parents everywhere.'}],
+  ['bully', {name: 'Bully goose', tier: 'uncommon', any: true, fact: 'Geese guard their spot by hissing, flapping and chasing. The biggest ganders are the boldest. Tap one to shoo it.'}],
+  ['piebald', {type: 'adult', variant: 'piebald', name: 'Piebald goose', tier: 'uncommon', fact: 'A piebald goose has white patches where its feathers have no colour. No two have the same pattern.'}],
+  ['leucistic', {type: 'adult', variant: 'leucistic', name: 'Leucistic goose', tier: 'rare', fact: 'Leucistic birds have less colour in their feathers, so they look pale and creamy. Unlike albino birds, their eyes stay dark.'}],
+  ['dusky', {type: 'adult', variant: 'dusky', name: 'Dusky goose', tier: 'rare', fact: 'Dusky Canada geese are much darker than their cousins. They nest in one corner of Alaska.'}],
+  ['mallard', {tier: 'common', fact: 'Only female mallards make the loud quack. Males make a softer, raspy sound.'}],
+  ['duck', {name: 'Wood duck', tier: 'common', fact: 'Wood ducks nest in tree holes. The day after hatching, the ducklings jump out, sometimes from very high up, and bounce safely to the ground.'}],
+  ['coot', {name: 'American coot', tier: 'common', fact: 'Coots are not ducks. They have lobed toes instead of webbed feet, and they pump their heads as they swim.'}],
+  ['pigeon', {name: 'Rock pigeon', tier: 'common', fact: 'Pigeons can find their way home from hundreds of miles away.'}],
+  ['heron', {tier: 'uncommon', seen: true, fact: 'Herons stand perfectly still, then strike fast with their long neck to catch a fish. Watch one catch a fish to add it here.'}],
+  ['turtle', {name: 'Red-eared slider', tier: 'uncommon', seen: true, fact: 'Red-eared sliders are named for the red patch behind each eye. They love to sunbathe on logs. Sometimes one sneaks up for corn left floating in the water.'}],
+  ['snow', {tier: 'uncommon', fact: 'Snow geese travel in huge flocks, sometimes tens of thousands of birds at once.'}],
+  ['swan', {tier: 'rare', fact: 'Trumpeter swans are the heaviest flying birds native to North America.'}],
+  ['crane', {tier: 'uncommon', fact: 'Sandhill cranes dance. They bow, jump and flap their wings, often together with their mate.'}],
+  ['flamingo', {name: 'American flamingo', tier: 'common', fact: 'Flamingos are pink because of the tiny shrimp and algae they eat. They feed with their heads upside down.'}],
+  ['ibis', {tier: 'common', fact: 'White ibises probe the mud with their curved red bill. Young ibises are brown and turn white as they grow up.'}],
+  ['whistler', {name: 'Black-bellied whistling duck', tier: 'common', fact: 'Whistling ducks really do whistle, and they often perch in trees.'}],
+  ['egyptian', {tier: 'uncommon', fact: 'Despite the name, the Egyptian goose is closer to shelducks than to true geese. Ancient Egyptians painted them on their walls.'}],
+  ['spoonbill', {tier: 'rare', fact: 'Spoonbills swish their flat, spoon-shaped bill from side to side in the water and catch food by touch.'}],
+  ['pelican', {name: 'American white pelican', tier: 'rare', fact: 'White pelicans fish as a team. They herd fish together, then scoop them up in their stretchy bill pouch.'}],
+  ['mandarin', {tier: 'uncommon', fact: 'Male mandarin ducks have bright orange sails on their backs. In China and Japan they are a symbol of love.'}],
+  ['blackswan', {tier: 'rare', fact: 'Black swans come from Australia. When they fly, you can see bright white feathers on their wings.'}],
+  ['loon', {tier: 'common', fact: 'Loons can dive about 200 feet deep. Their legs sit so far back that they can barely walk on land.'}],
+  ['harlequin', {tier: 'uncommon', fact: 'Harlequin ducks love fast mountain streams and swim right through the rapids.'}],
+  ['merganser', {tier: 'rare', fact: 'A hooded merganser can raise or lower its fan-shaped crest. Its thin bill has jagged edges for gripping fish.'}],
+  ['barnacle', {tier: 'rare', fact: 'Long ago, people thought barnacle geese hatched from barnacles, because nobody saw where they nested.'}],
+  ['whooping', {tier: 'legendary', fact: 'Whooping cranes are the tallest birds in North America. Once only about 20 were left in the wild, and people helped them come back.'}],
+];
+const BIRD = {};
+for (const [k, b] of BIRDS) { b.key = k; b.type = b.type || k; BIRD[k] = b; }
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const bname = k => BIRD[k].name || (SPEC[BIRD[k].type] ? cap(SPEC[BIRD[k].type].name) : k);
+const TIER = {common: 'Common', uncommon: 'Uncommon', rare: 'Rare', legendary: 'Legendary'};
+const STICKERS = [
+  ['happy1', '💛', 'First happy bird', 'Feed a bird until it is happy'],
+  ['family', '🐣', 'Family dinner', 'Feed a whole goose family'],
+  ['shoo', '👋', 'Bully buster', 'Shoo 3 bully geese'],
+  ['turtle', '🐢', 'Turtle spotter', 'Spot the sneaky turtle'],
+  ['heron', '🐟', 'Gone fishing', 'Watch the heron catch a fish'],
+  ['rare', '✨', 'Rare visitor', 'Feed a rare bird'],
+  ['legend', '👑', 'Legend', 'Feed a legendary bird'],
+  ['sunset', '🌅', 'Made it to sunset', 'Last a whole day in Play mode'],
+  ['nobite', '🛡️', 'Not a nibble', 'Reach sunset without a single bite'],
+  ['night', '🌙', 'Night owl', 'Stay in Free play until it gets dark'],
+  ['happy100', '💯', 'Hundred happy birds', 'Make 100 birds happy'],
+  ['tourist', '🗺️', 'Pond hopper', 'Visit every pond'],
+  ['half', '📖', 'Half a book', 'Find 14 birds'],
+  ['full', '🏆', 'Bird expert', 'Fill every page of the book'],
+];
+const BOOK_KEY = 'honkpond-book';
+function freshBook() { return {v: 1, e: {}, s: {}, c: {happy: 0, shoo: 0, rounds: 0}, mp: {}}; }
+function loadBook() {
+  try { const b = JSON.parse(localStorage.getItem(BOOK_KEY)); if (b && b.v === 1 && b.e) return Object.assign(freshBook(), b); } catch (e) {}
+  return freshBook();
+}
+let book = loadBook(), bookDirty = false, bookSaveT = 0, roundNew = [], roundStk = [], roundUnlock = [];
+function saveBook() { bookDirty = false; try { localStorage.setItem(BOOK_KEY, JSON.stringify(book)); } catch (e) {} }
+const foundCount = () => BIRDS.reduce((n, [k]) => n + (book.e[k] ? 1 : 0), 0);
+const mapLocked = id => (MAPS[id].need || 0) > foundCount();
+const bkey = g => g.type === 'adult' && g.variant !== 'normal' ? g.variant : g.type;
+function sparkle(x, y, n = 14) { for (let i = 0; i < n; i++) { const a = rnd(0, TAU), v = rnd(40, 110) * U; parts.push({k: 'spark', x, y, z: 0, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, t: 0, life: rnd(0.7, 1.1), r: rnd(2, 3.6) * U, c: ['#ffe27a', '#fff6c8', '#ffb3c8', '#bfe9ff'][i % 4]}); } }
+// record something about a bird; returns true when it is a new page
+function logBird(key, x, y, what) {
+  if (!running || !BIRD[key]) return false;
+  let e = book.e[key], isNew = false;
+  if (!e) {
+    const before = foundCount();
+    e = book.e[key] = {t: Date.now(), fed: 0, happy: 0, m: {}}; isNew = true;
+    roundNew.push(key);
+    floatText(x, y - 30 * U, 'New in your bird book!', '#bff0ff', 2.2);
+    floatText(x, y - 8 * U, bname(key), '#ffffff', 2.2);
+    sparkle(x, y - 20 * U); sfx.chime(); setTimeout(() => sfx.chime(), 260);
+    const n = before + 1;
+    for (const id in MAPS) { const need = MAPS[id].need || 0; if (need > before && need <= n) { roundUnlock.push(id); floatText(W / 2, HOR + 70 * U, 'New pond unlocked: ' + MAPS[id].name + '!', '#ffe27a', 2.6); } }
+    if (n >= 14) earn('half'); if (n >= BIRDS.length) earn('full');
+  }
+  e.m[mapId] = 1;
+  if (what === 'fed') e.fed++; else if (what === 'happy') e.happy++;
+  if (isNew) saveBook(); else bookDirty = true;
+  return isNew;
+}
+function earn(id) {
+  if (book.s[id] || !running) return;
+  book.s[id] = Date.now(); roundStk.push(id); bookDirty = true;
+  const S = STICKERS.find(s => s[0] === id);
+  setTimeout(() => { floatText(W / 2, HOR + 40 * U, 'Sticker: ' + S[2] + '!', '#ffd6f0', 2.2); sfx.chime(); }, roundNew.length ? 700 : 0);
+}
+function bookFed(g, p) {
+  const k = bkey(g); logBird(k, p.x, p.y - 20 * persp(p.y), 'fed');
+  if (isRare(g)) earn('rare'); if (SP(g).legend) earn('legend');
+}
+function bookHappy(g) {
+  logBird(bkey(g), g.x, g.y, 'happy'); book.c.happy++; earn('happy1'); if (book.c.happy >= 100) earn('happy100');
+}
+
+// ---- portraits: the game's own drawers onto small canvases ----
+const PORT = {};
+function portrait(key, found) {
+  const id = key + (found ? '+' : '-'); if (PORT[id]) return PORT[id];
+  const B = BIRD[key], N = 120, sc = 2, c = document.createElement('canvas'); c.width = c.height = N * sc;
+  const x = c.getContext('2d'), old = ctx; ctx = x;
+  try {
+    x.setTransform(sc, 0, 0, sc, 0, 0);
+    if (key === 'turtle') {
+      x.fillStyle = 'rgba(70,140,160,.25)'; x.beginPath(); x.ellipse(N / 2, N * 0.66, N * 0.4, N * 0.12, 0, 0, TAU); x.fill();
+      const y0 = HOR - 10, k = 3.3 / (U * 0.5 * 1.55); x.translate(N / 2 + 6, N * 0.7); x.scale(k, k); x.translate(0, -y0);
+      drawTurtle({x: 0, y: y0, t: 1.0, face: 1});
+    } else {
+      const S = SPEC[B.type], g = mkGoose(B.type, 0, 0, {id: 7, variant: B.variant || 'normal', sex: 'm', hunger: 0, blink: 99});
+      if (key === 'heron') g.fishHeld = 1;
+      const h = (S.top || 120) + 16, w = S.sh[0] * 2.7 + 36, k = Math.min((N - 14) / h, (N - 8) / w, 1.7);
+      x.translate(N / 2 - 8 * k, N - 12); x.scale(k, k);
+      if (found) { x.fillStyle = 'rgba(70,60,40,.16)'; x.beginPath(); x.ellipse(0, 0, S.sh[0] * 1.15, S.sh[1] * 1.3, 0, 0, TAU); x.fill(); }
+      drawBody(g, 0);
+    }
+    if (!found) { x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#7d715d'; x.fillRect(0, 0, c.width, c.height); }
+  } catch (e) { /* a broken portrait should never break the game */ } finally { ctx = old; }
+  try { return PORT[id] = c.toDataURL(); } catch (e) { return ''; }
+}
+function homes(key) {
+  const B = BIRD[key]; if (B.any) return 'Every pond';
+  const out = [];
+  for (const id in MAPS) {
+    const m = MAPS[id], w = m.weights[B.type], r = (m.rares || {})[B.type];
+    if (key === 'turtle' ? m.life : (w || r)) out.push(m.name + ((r || (w && w <= 5 && B.type !== 'adult')) && key !== 'turtle' ? ' (rare)' : ''));
+  }
+  return out.length === Object.keys(MAPS).length && !out.some(s => s.includes('(')) ? 'Every pond' : out.join(', ');
+}
+const fmtDate = t => { try { return new Date(t).toLocaleDateString(undefined, {month: 'short', day: 'numeric'}); } catch (e) { return ''; } };
+let bookFrom = 'start', bookSel = null;
+function bookDetail(k) {
+  const B = BIRD[k], e = book.e[k], tier = `<span class="tier t-${B.tier}">${TIER[B.tier]}</span>`;
+  if (!e) return `<div class="bkd"><img src="${portrait(k, false)}" alt=""><div><b>???</b>${tier}<p>Not found yet. ${B.seen ? 'Keep an eye on the water.' : 'Feed one to add it to your book.'}</p><p class="sub">Look at: ${homes(k)}</p></div></div>`;
+  const where = Object.keys(e.m).filter(id => MAPS[id]).map(id => MAPS[id].name).join(', ');
+  const counts = B.seen ? `First seen ${fmtDate(e.t)}` : `Fed ${e.fed} time${e.fed === 1 ? '' : 's'} · ${e.happy} happy · first met ${fmtDate(e.t)}`;
+  return `<div class="bkd"><img src="${portrait(k, true)}" alt=""><div><b>${bname(k)}</b>${tier}<p>${B.fact}</p><p class="sub">${counts}${where ? ' at ' + where : ''}</p><p class="sub">Lives at: ${homes(k)}</p></div></div>`;
+}
+function renderBook() {
+  const n = foundCount(), T = BIRDS.length;
+  $('bookSub').textContent = `${n} of ${T} birds found`;
+  $('bookfill').style.width = (n / T * 100) + '%';
+  const next = Object.values(MAPS).filter(m => (m.need || 0) > n).sort((a, b) => a.need - b.need)[0];
+  $('bookNext').textContent = next ? `Find ${next.need - n} more to unlock ${next.name}.` : 'Every pond is open.';
+  $('bkDetail').innerHTML = bookSel ? bookDetail(bookSel) : '<p class="sub bkhint">Tap a bird to read about it.</p>';
+  $('bkGrid').innerHTML = BIRDS.map(([k, B]) => { const f = !!book.e[k]; return `<button class="bk${f ? '' : ' no'}${bookSel === k ? ' on' : ''}" data-k="${k}"><i class="t-${B.tier}"></i>${roundNew.includes(k) ? '<em>new</em>' : ''}<img src="${portrait(k, f)}" alt=""><span>${f ? bname(k) : '???'}</span></button>`; }).join('');
+  $('bkStk').innerHTML = STICKERS.map(([id, ic, title, how]) => `<div class="st${book.s[id] ? '' : ' no'}"><span>${ic}</span><div>${title}<small>${book.s[id] ? 'Earned ' + fmtDate(book.s[id]) : how}</small></div></div>`).join('');
+  $('bookOpen').textContent = `Bird book ${n}/${T}`;
+}
+function openBook(from) {
+  initAudio(); bookFrom = from; bookSel = null; if (bookDirty) saveBook();
+  renderBook(); $(from).classList.remove('show'); $('book').classList.add('show');
+  const card = $('book').querySelector('.card'); if (card && card.scrollIntoView) $('book').scrollTop = 0;
+}
+function closeBook() { $('book').classList.remove('show'); $(bookFrom).classList.add('show'); if (bookFrom === 'start') syncPlay(); }
+function bookShow(k) {
+  if (!BIRD[k]) return; bookSel = k; renderBook(); $('book').scrollTop = 0;
+  if (book.e[k] && k !== 'turtle') { const S = SPEC[BIRD[k].type]; if (S && S.call) S.call({sex: 'm'}); }
+}
+function resetBook() { book = freshBook(); saveBook(); for (const k in PORT) delete PORT[k]; renderBook(); buildMaps(); }
+
 
 function maxGeese() { return FREE ? Math.min(3 + Math.floor(time / 20), 8) : Math.min(4 + Math.floor(time / 14), 13); }
 const FREE_CYCLE = 260; // seconds per full day+night in free play
@@ -471,8 +759,21 @@ const SPEC = {
   pigeon:  {name: 'pigeon', land: true, need: 3, amt: .25, pts: 6, bonus: 35, rate: 1 / 40, spd: 46, walk: .55, sh: [12, 3], drop: 0, refl: 0, top: 34, reach: 5, mouth: 16, size: [.95, 1.05], victim: true, call: () => sfx.coo()},
   snow:    {name: 'snow goose', need: 5, amt: .14, pts: 6, bonus: 55, rate: 1 / 50, spd: 38, walk: .22, sh: [26, 5], drop: 11, refl: 24, top: 80, reach: 10, mouth: 46, size: [.84, .9], preen: true, victim: true, call: () => sfx.honk2(1.35)},
   swan:    {name: 'trumpeter swan', need: 7, amt: .11, pts: 8, bonus: 80, rate: 1 / 60, spd: 32, walk: .17, sh: [30, 6], drop: 13, refl: 30, top: 106, reach: 14, mouth: 45, size: [1.4, 1.5], preen: true, call: () => sfx.trumpet()},
-  crane:   {name: 'sandhill crane', land: true, need: 6, amt: .13, pts: 7, bonus: 70, rate: 1 / 55, spd: 40, walk: .16, sh: [22, 5], drop: 0, refl: 0, top: 120, reach: 14, mouth: 48, size: [.95, 1.05], call: () => sfx.bugle()},
-  heron:   {name: 'great blue heron', land: true, ambient: true, need: 99, amt: 0, pts: 0, bonus: 0, rate: 0, spd: 30, walk: .16, sh: [20, 5], drop: 0, refl: 0, top: 0, reach: 14, mouth: 40, size: [1, 1.05], call: () => sfx.croak()},
+  crane:   {name: 'sandhill crane', land: true, tall: true, need: 6, amt: .13, pts: 7, bonus: 70, rate: 1 / 55, spd: 40, walk: .16, sh: [22, 5], drop: 0, refl: 0, top: 120, reach: 14, mouth: 48, size: [.95, 1.05], call: () => sfx.bugle()},
+  heron:   {name: 'great blue heron', land: true, tall: true, ambient: true, need: 99, amt: 0, pts: 0, bonus: 0, rate: 0, spd: 30, walk: .16, sh: [20, 5], drop: 0, refl: 0, top: 0, reach: 14, mouth: 40, size: [1, 1.05], call: () => sfx.croak()},
+  flamingo: {name: 'flamingo', tall: true, need: 5, amt: .15, pts: 7, bonus: 55, rate: 1 / 52, spd: 34, walk: .15, sh: [18, 4], drop: 0, refl: 16, reflC: '#e2a0ac', top: 118, reach: 14, mouth: 34, size: [.92, 1.02], victim: true, call: () => sfx.gabble()},
+  ibis:     {name: 'white ibis', tall: true, need: 4, amt: .18, pts: 6, bonus: 45, rate: 1 / 50, spd: 36, walk: .2, sh: [15, 3.5], drop: 0, refl: 13, reflC: '#d8dcdc', top: 80, reach: 12, mouth: 34, size: [.92, 1], victim: true, call: () => sfx.grunt(1.2)},
+  spoonbill: {name: 'roseate spoonbill', tall: true, need: 5, amt: .15, pts: 7, bonus: 70, rate: 1 / 52, spd: 34, walk: .18, sh: [17, 4], drop: 0, refl: 15, reflC: '#e094a8', top: 94, reach: 13, mouth: 38, size: [.95, 1.02], victim: true, call: () => sfx.grunt(0.9)},
+  whooping: {name: 'whooping crane', land: true, tall: true, legend: true, need: 6, amt: .13, pts: 9, bonus: 120, rate: 1 / 55, spd: 40, walk: .16, sh: [24, 5], drop: 0, refl: 0, top: 128, reach: 14, mouth: 48, size: [1.08, 1.12], call: () => sfx.bugle(1.3)},
+  whistler: {name: 'whistling duck', need: 4, amt: .2, pts: 7, bonus: 40, rate: 1 / 48, spd: 42, walk: .32, sh: [19, 4], drop: 8, refl: 18, top: 52, reach: 7, mouth: 27, size: [1, 1.06], victim: true, call: () => sfx.whistle()},
+  mandarin: {name: 'mandarin duck', need: 4, amt: .2, pts: 7, bonus: 45, rate: 1 / 48, spd: 44, walk: .32, sh: [19, 4], drop: 8, refl: 18, top: 52, reach: 7, mouth: 27, size: [.94, 1], victim: true, call: g => sfx.peep(g.sex === 'm' ? 0.55 : 0.65)},
+  harlequin: {name: 'harlequin duck', need: 4, amt: .2, pts: 7, bonus: 45, rate: 1 / 48, spd: 46, walk: .32, sh: [18, 4], drop: 8, refl: 17, top: 48, reach: 7, mouth: 27, size: [.9, .96], victim: true, call: () => sfx.peep(0.8)},
+  merganser: {name: 'hooded merganser', dive: true, need: 4, amt: .2, pts: 7, bonus: 50, rate: 1 / 48, spd: 46, walk: .32, sh: [18, 4], drop: 8, refl: 17, top: 52, reach: 7, mouth: 27, size: [.94, 1], victim: true, call: () => sfx.croak(0.7)},
+  loon:     {name: 'common loon', dive: true, need: 5, amt: .15, pts: 7, bonus: 55, rate: 1 / 52, spd: 40, walk: .25, sh: [24, 5], drop: 9, refl: 24, top: 60, reach: 9, mouth: 34, size: [1.3, 1.38], victim: true, call: () => sfx.wail()},
+  egyptian: {name: 'Egyptian goose', need: 5, amt: .15, pts: 6, bonus: 50, rate: 1 / 50, spd: 38, walk: .22, sh: [26, 5], drop: 11, refl: 24, reflC: '#8a7458', top: 80, reach: 10, mouth: 46, size: [.84, .9], preen: true, victim: true, call: () => sfx.egypt()},
+  barnacle: {name: 'barnacle goose', need: 5, amt: .15, pts: 6, bonus: 60, rate: 1 / 50, spd: 38, walk: .22, sh: [24, 5], drop: 10, refl: 22, top: 74, reach: 10, mouth: 42, size: [.78, .84], preen: true, victim: true, call: () => sfx.yap()},
+  blackswan: {name: 'black swan', need: 7, amt: .11, pts: 8, bonus: 80, rate: 1 / 60, spd: 32, walk: .17, sh: [30, 6], drop: 13, refl: 30, top: 106, reach: 14, mouth: 45, size: [1.3, 1.4], preen: true, call: () => sfx.bswan()},
+  pelican:  {name: 'white pelican', need: 7, amt: .11, pts: 8, bonus: 80, rate: 1 / 60, spd: 30, walk: .15, sh: [32, 7], drop: 11, refl: 30, reflC: '#d8dcdc', top: 70, reach: 16, mouth: 46, size: [1.25, 1.32], call: () => sfx.grunt(0.7)},
 };
 const SP = g => SPEC[g.type];
 const isRare = g => g.variant !== 'normal' || g.rare;
@@ -489,6 +790,8 @@ function heronSpot() {
   }
   return landSpot();
 }
+const RARE_P = 1 / 15; // chance that a flock is one of the pond's rare visitors
+function pickRare() { const w = M.rares; if (!w) return null; let tot = 0; for (const k in w) tot += w[k]; let r = Math.random() * tot; for (const k in w) { r -= w[k]; if (r <= 0) return k; } return null; }
 function pickSpecies() { const w = M.weights; let tot = 0; for (const k in w) tot += w[k]; let r = Math.random() * tot; for (const k in w) { r -= w[k]; if (r <= 0) return k; } return 'adult'; }
 function pickVariant() { const r = Math.random(); return r < 0.05 ? 'leucistic' : r < 0.12 ? 'piebald' : r < 0.16 ? 'dusky' : 'normal'; }
 function mkGoose(type, x, y, o = {}) {
@@ -504,10 +807,13 @@ function mkGoose(type, x, y, o = {}) {
   }, o);
 }
 function spawnFlock(forced) {
-  let type = forced || pickSpecies();
+  let rolled = !forced && Math.random() < RARE_P ? pickRare() : null;
+  let type = forced || rolled || pickSpecies();
   if (type === 'heron' && geese.some(g => g.type === 'heron')) type = 'adult';
-  const S = SPEC[type], rare = type !== 'adult' && M.weights[type] <= 5;
-  const want = {adult: 1 + (Math.random() * 3 | 0), duck: 2, mallard: Math.random() < .3 ? 3 : 2, coot: 1 + (Math.random() * 2 | 0), pigeon: 2 + (Math.random() * 3 | 0), snow: 2 + (Math.random() * 3 | 0), swan: Math.random() < .5 ? 2 : 1, crane: 2, heron: 1}[type] || 1;
+  const S = SPEC[type], rare = !!rolled || (type !== 'adult' && (M.weights[type] || 0) <= 5);
+  const n2 = () => 1 + (Math.random() < .5 ? 1 : 0);
+  const want = {adult: 1 + (Math.random() * 3 | 0), duck: 2, mallard: Math.random() < .3 ? 3 : 2, coot: 1 + (Math.random() * 2 | 0), pigeon: 2 + (Math.random() * 3 | 0), snow: 2 + (Math.random() * 3 | 0), swan: n2(), crane: 2, heron: 1,
+    flamingo: 3 + (Math.random() * 3 | 0), ibis: 2 + (Math.random() * 2 | 0), whistler: 2 + (Math.random() * 3 | 0), spoonbill: n2(), pelican: n2(), mandarin: 2, harlequin: 2, merganser: 2, loon: n2(), egyptian: 2, barnacle: 2 + (Math.random() * 3 | 0), blackswan: n2(), whooping: n2()}[type] || 1;
   const n = S.ambient ? 1 : Math.min(maxGeese() - adultCount(), want);
   if (n <= 0) return;
   const fromL = Math.random() < .5, sx = fromL ? -60 : W + 60, sy = rnd(-40, HOR * 0.6);
@@ -515,7 +821,7 @@ function spawnFlock(forced) {
   let first = null;
   for (let i = 0; i < n; i++) {
     const off = i === 0 ? 0 : Math.ceil(i / 2) * (i % 2 ? 1 : -1);
-    const o = (type === 'duck' || type === 'mallard') ? {sex: i === 1 ? 'f' : 'm'} : {};
+    const o = SEXED.has(type) ? {sex: i === 1 ? 'f' : 'm'} : {};
     const g = mkGoose(type, sx - (fromL ? 1 : -1) * Math.abs(off) * 40 * U, sy + off * 26 * U, o);
     g.rare = rare; g.announce = rare && i === 0; first = first || g;
     g.state = 'arrive'; g.z = rnd(180, 230) * U + Math.abs(off) * 10;
@@ -528,6 +834,7 @@ function spawnFlock(forced) {
   }
   if (Math.random() < .8) setTimeout(() => S.call(first), 300);
 }
+const SEXED = new Set(['duck', 'mallard', 'mandarin', 'harlequin', 'merganser']);
 function spawnBully() {
   const fromL = Math.random() < .5;
   const [lx, ly] = pondSpot();
@@ -575,6 +882,7 @@ function tap(px, py) {
       g.state = 'shooed'; g.st = 3.2; g.fx = px; g.fy = py + 40; g.angry = 0; honk(0.8, 1); sfx.flap(); g.wing = 1;
       for (let i = 0; i < 3; i++) feather(g.x, g.y - 30 * s);
       floatText(g.x, g.y - 70 * s, 'Shoo!', '#fff');
+      logBird('bully', g.x, g.y - 20 * s, 'seen'); book.c.shoo++; bookDirty = true; if (book.c.shoo >= 3) earn('shoo');
       return;
     }
   }
@@ -633,7 +941,7 @@ function heronIdle(g, dt) {
     if (k >= 0.2 && !g.struck) {
       g.struck = true; const s = persp(g.y) * g.size, px = g.x + g.face * 38 * s, py = g.y - 5 * s;
       splash(px, py, 6, 0.6); sfx.plop();
-      if (Math.random() < 0.55) { g.fishHeld = 1.8; if (running && !heronSeen) { heronSeen = true; floatText(g.x, g.y - 115 * s, 'The heron caught a fish!', '#dff3ff', 1.8); } }
+      if (Math.random() < 0.55) { g.fishHeld = 1.8; if (running && !heronSeen) { heronSeen = true; floatText(g.x, g.y - 115 * s, 'The heron caught a fish!', '#dff3ff', 1.8); } if (running) { logBird('heron', g.x, g.y - 140 * s, 'seen'); earn('heron'); } }
     }
   } else { g.strike = 0; if (g.fishCD <= 0) { g.strikeT = 0.8; g.struck = false; g.fishCD = rnd(6, 12); } }
   if (g.fishHeld > 0) g.fishHeld -= dt;
@@ -672,7 +980,7 @@ function updateGoose(g, dt) {
         g.z = 0; g.state = 'idle'; g.idleT = rnd(1, 2); g.vx *= 0.3; g.vy = 0;
         if (inPond(g.x, g.y)) { splash(g.x, g.y, 12, g.size); sfx.splash(); } else sfx.flap();
         g.wing = 1; g.landT = 0.6;
-        if (g.announce && running) { floatText(g.x, g.y - (S.top + 10) * persp(g.y) * g.size, 'Rare visitor: ' + S.name + '!', '#e8f4ff', 2); sfx.chime(); }
+        if (g.announce && running) { floatText(g.x, g.y - (S.top + 10) * persp(g.y) * g.size, (S.legend ? 'Legendary visitor: ' : 'Rare visitor: ') + S.name + '!', S.legend ? '#ffe27a' : '#e8f4ff', S.legend ? 2.6 : 2); sfx.chime(); if (S.legend) { sparkle(g.x, g.y - 60 * persp(g.y), 22); setTimeout(() => sfx.chime(), 300); } }
         if (g.variant !== 'normal' && running) { const nm = {leucistic: 'Rare leucistic goose!', piebald: 'Rare piebald goose!', dusky: 'Rare dusky goose!'}[g.variant]; floatText(g.x, g.y - 90 * persp(g.y), nm, '#e8f4ff', 1.8); sfx.chime(); }
       }
       break;
@@ -685,6 +993,11 @@ function updateGoose(g, dt) {
     }
     case 'idle': {
       if (S.ambient) { heronIdle(g, dt); break; }
+      if (g.diveT > 0) { // under water: slip along, then pop up somewhere nearby
+        g.diveT -= dt; brake(g, dt, 4);
+        if (g.diveT <= 0) { for (let k = 0; k < 12; k++) { const nx = clamp(g.x + rnd(-90, 90) * U, 20, W - 20), ny = clamp(g.y + rnd(-40, 40) * U, HOR + 20, H - 40); if (inPond(nx, ny, 0.1)) { g.x = nx; g.y = ny; break; } } ripple(g.x, g.y, 16 * s, 1, 1.4); g.idleT = rnd(1, 3); }
+        break;
+      }
       g.idleT -= dt; g.actT -= dt;
       const p = nearestPellet(g, (90 + g.hunger * 380) * U);
       if (p && g.hunger > 0.08 && !g.content) { g.target = p; g.state = 'seek'; break; }
@@ -706,7 +1019,8 @@ function updateGoose(g, dt) {
         g.actT = rnd(4, 10);
         const r = Math.random();
         if (r < 0.35) { g.honkT = 0.5; S.call(g); }
-        else if (r < 0.6 && g.type === 'crane') { g.danceT = 2.6; S.call(g); }
+        else if (r < 0.6 && (g.type === 'crane' || g.type === 'whooping')) { g.danceT = 2.6; S.call(g); }
+        else if (r < 0.7 && S.dive && g.swim > 0.8 && g.hunger < 0.6) { g.diveT = rnd(2, 3.5); splash(g.x, g.y, 5, 0.5); sfx.plop(); }
         else if (r < 0.6 && S.preen) g.preenT = rnd(1.2, 2.2);
         else if (r < 0.78) { g.stretchT = 1.1; if (Math.random() < .5) sfx.flap(); }
         else g.lookT = 1.2;
@@ -759,7 +1073,7 @@ function updateGoose(g, dt) {
           pellets.splice(pellets.indexOf(p), 1);
           const amt = S.amt;
           const pts = g.type === 'bully' ? 1 : Math.round(S.pts * (1 + g.hunger) * (isRare(g) ? 2 : 1));
-          g.hunger = Math.max(0, g.hunger - amt); g.fed++;
+          g.hunger = Math.max(0, g.hunger - amt); g.fed++; if (running) bookFed(g, p);
           if (running) score += pts; if (running && pts > 1) floatText(p.x, p.y - 20 * s, '+' + pts, g.type === 'gosling' ? '#fff3a0' : '#ffffff', 0.7);
         }
         g.target = null; g.angryMode = false; g.angry = 0;
@@ -875,7 +1189,7 @@ function checkContent(g) {
     const S = SP(g), bonus = S.bonus * (isRare(g) ? 2 : 1);
     if (isRare(g)) rareCount++;
     if (!running) return;
-    score += bonus; happyCount++;
+    score += bonus; happyCount++; bookHappy(g);
     floatText(g.x, g.y - (S.top * 0.85) * persp(g.y) * g.size, 'Happy ' + (g.type === 'bully' ? 'goose' : S.name) + ' +' + bonus, '#ffe27a', 1.3);
   }
 }
@@ -886,7 +1200,7 @@ function startLeave(g) {
     const dir = g.x < W / 2 ? -1 : 1;
     for (const m of fam) { if (!geese.includes(m) || m.state === 'leave') continue; m.state = 'leave'; m.walkOut = true; m.ex = dir < 0 ? -120 : W + 120; m.ey = m.y; }
     sfx.honk2(1.05);
-    if (running) { score += 60; floatText(g.x, g.y - 100 * persp(g.y), 'Family bonus +60', '#ffe27a', 1.4); }
+    if (running) { score += 60; floatText(g.x, g.y - 100 * persp(g.y), 'Family bonus +60', '#ffe27a', 1.4); earn('family'); }
     return;
   }
   g.state = 'leave'; g.st = 0; g.dir = g.x < W / 2 ? -1 : 1; g.face = g.dir; SP(g).call(g);
@@ -912,6 +1226,7 @@ function updateTurtles(dt) {
       T.snapped = true; const k = pellets.indexOf(T.p); if (k >= 0) pellets.splice(k, 1);
       ripple(T.p.x, T.p.y, 10 * persp(T.y), 0.8, 1.2); sfx.plop();
       if (!turtleSeen) { turtleSeen = true; floatText(T.x, T.y - 30 * persp(T.y), 'A turtle!', '#d8f5b0', 1.6); }
+      if (running) { logBird('turtle', T.x, T.y - 50 * persp(T.y), 'seen'); earn('turtle'); }
     }
     if (T.t > 1.95 && T.t - dt <= 1.95) ripple(T.x, T.y, 16 * persp(T.y), 1.2, 1.4);
     if (T.t > 2.6) turtles.splice(i, 1);
@@ -981,6 +1296,7 @@ function update(dt) {
   for (let i = parts.length - 1; i >= 0; i--) {
     const p = parts[i]; p.t += dt;
     if (p.k === 'drop' || p.k === 'crumb') { p.x += p.vx * dt; p.y += p.vy * dt; p.vz -= 320 * U * dt; p.z += p.vz * dt; if (p.z < 0) { p.t = p.life; } }
+    else if (p.k === 'spark') { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= Math.exp(-2.5 * dt); p.vy = p.vy * Math.exp(-2.5 * dt) + 20 * U * dt; }
     else if (p.k === 'feather') { p.x += (p.vx + Math.sin(p.t * 3 + p.ph) * 18 * U) * dt; p.vz = Math.max(p.vz - 60 * U * dt, -14 * U); p.z = Math.max(0, p.z + p.vz * dt); p.vx *= 0.98; p.rot += dt * Math.sin(p.t * 2) * 2; }
     if (p.t >= p.life) parts.splice(i, 1);
   }
@@ -997,6 +1313,8 @@ function update(dt) {
   shake = Math.max(0, shake - dt); flash = Math.max(0, flash - dt);
 
   if (M.life) updateTurtles(dt);
+  if (FREE && dayF() > 1.02) earn('night');
+  bookSaveT -= dt; if (bookSaveT <= 0) { bookSaveT = 3; if (bookDirty) saveBook(); }
   if (!FREE && time >= DAY_LEN) endGame(true);
   updateHUD();
 }
@@ -1009,6 +1327,9 @@ const COL = {
   snow: {back: '#e9ecee', body: '#f1f3f4', breast: '#f7f8f8', belly: '#ffffff', wing: '#e4e8ea', edge: '#ffffff', prim: '#1d1d1f', head: '#f4f5f5', strap: '#f4f5f5', beak: '#e88f8a', leg: '#e88f8a', tail: '#e6e9eb'},
   swan: {back: '#e8eae9', body: '#f2f3f2', breast: '#f8f8f7', belly: '#ffffff', wing: '#eceeed', edge: '#ffffff', prim: '#dfe2e1', head: '#f5f5f4', strap: '#f5f5f4', beak: '#1b1b1b', leg: '#222222', tail: '#e6e8e7'},
   bully: {back: '#5a4a3a', body: '#7a6753', breast: '#c7b9a3', belly: '#e7dfd0', wing: '#64523f', edge: '#a8947b', prim: '#221d19', head: '#0e0d0c', strap: '#ffffff', beak: '#2f2c2a', leg: '#262523'},
+  egyptian: {back: '#8a6a4a', body: '#c9b08a', breast: '#d8c4a2', belly: '#ece0c8', wing: '#7a5a3e', edge: '#e8dcc4', prim: '#1f1b18', head: '#dccbaa', neck: '#cdb48e', strap: null, patch: '#7a3a22', spot: '#6e3a22', beak: '#e09a9a', leg: '#e2a09a', tail: '#1f1b18'},
+  barnacle: {back: '#7c838a', body: '#a7adb2', breast: '#d6dadc', belly: '#f2f3f3', wing: '#8a9096', edge: '#e8eaec', prim: '#2a2c2e', head: '#121314', strap: null, face: '#f6f4ee', beak: '#1c1c1c', leg: '#1c1c1c', bar: 'rgba(40,45,50,.3)'},
+  blackswan: {back: '#141313', body: '#1e1c1c', breast: '#2a2727', belly: '#3a3636', wing: '#191717', edge: '#3c3838', prim: '#f2f0ea', primF: '#1a1818', head: '#1b1a1a', strap: null, beak: '#d0352e', knob: '#d0352e', band: '#f4f2ec', leg: '#202020', tail: '#141313', under: '#2a2727', bar: 'rgba(120,110,110,.25)'},
 };
 function drawShadow(g) {
   const s = persp(g.y) * g.size;
@@ -1026,10 +1347,10 @@ function drawGoose(g) {
   ctx.save();
   ctx.translate(g.x, g.y - g.z);
   // reflection when swimming
-  const S = SP(g), t = g.type, tall = t === 'crane' || t === 'heron';
+  const S = SP(g), t = g.type, tall = !!S.tall;
   if (swim > 0.3 && S.refl) {
     ctx.save(); ctx.globalAlpha = 0.22 * swim; ctx.scale(fl * s, -0.55 * s);
-    ctx.fillStyle = g.type === 'gosling' ? '#5d5a30' : (t === 'swan' || t === 'snow') ? '#c8d4d8' : '#2b2a28';
+    ctx.fillStyle = S.reflC || (g.type === 'gosling' ? '#5d5a30' : (t === 'swan' || t === 'snow') ? '#c8d4d8' : '#2b2a28');
     ctx.beginPath(); ctx.ellipse(0, 4, S.refl, 9, 0, 0, TAU); ctx.fill();
     if (S.drop >= 11) { ctx.fillRect(18, 8, 6, 30); ctx.beginPath(); ctx.ellipse(26, 40, 8, 6, 0, 0, TAU); ctx.fill(); }
     ctx.restore();
@@ -1038,13 +1359,18 @@ function drawGoose(g) {
   if (swim > 0.02) { ctx.beginPath(); ctx.rect(-120, -200, 240, 200); ctx.clip(); }
   ctx.translate(0, swim * S.drop + bob * (tall ? 0.3 : 1));
   ctx.rotate(waddle * (tall ? 0.015 : 0.07) + g.lean * (tall ? 0.3 : 1) - g.neckFwd * 0.08);
-  if (t === 'gosling') drawGoslingBody(g, swim); else if (t === 'duck' || t === 'mallard' || t === 'coot') drawDuckBody(g, swim); else if (t === 'pigeon') drawPigeon(g); else if (t === 'crane') drawCrane(g); else if (t === 'heron') drawHeron(g); else drawAdultBody(g, swim);
+  drawBody(g, swim);
   ctx.restore();
   // waterline ring
   if (swim > 0.3 && S.refl) {
     ctx.strokeStyle = `rgba(255,255,255,${0.35 * swim})`; ctx.lineWidth = 1.2 * U;
     ctx.beginPath(); ctx.ellipse(g.x + fl * 2 * s, g.y + 0.5, S.sh[0] * s, 4 * s, 0, 0, TAU); ctx.stroke();
   }
+}
+function drawBody(g, swim) {
+  const t = g.type;
+  if (t === 'gosling') drawGoslingBody(g, swim); else if (DUCKISH.has(t)) drawDuckBody(g, swim); else if (t === 'pigeon') drawPigeon(g); else if (t === 'crane' || t === 'whooping') drawCrane(g); else if (t === 'heron') drawHeron(g);
+  else if (WADE[t]) drawWader(g); else if (t === 'pelican') drawPelican(g, swim); else drawAdultBody(g, swim);
 }
 function drawLeg(g, i, C, swim) {
   if (swim > 0.6 || g.z > 4) return;
@@ -1080,8 +1406,9 @@ function drawOpenWing(g, C, far) {
   ctx.restore(); ctx.restore();
 }
 function drawAdultBody(g, swim) {
-  const C = g.type === 'bully' ? COL.bully : g.type === 'snow' ? COL.snow : g.type === 'swan' ? COL.swan : COL[g.variant] || COL.adult;
-  const nl = g.type === 'swan' ? 1.3 : g.type === 'snow' ? 0.8 : 1;
+  const C = g.type !== 'adult' && COL[g.type] ? COL[g.type] : COL[g.variant] || COL.adult;
+  const swanish = g.type === 'swan' || g.type === 'blackswan';
+  const nl = swanish ? 1.3 : g.type === 'snow' ? 0.8 : g.type === 'barnacle' ? 0.74 : g.type === 'egyptian' ? 0.86 : 1;
   const open = g.wing > 0.08;
   if (open) drawOpenWing(g, C, true);
   drawLeg(g, 1, C, swim);
@@ -1089,7 +1416,7 @@ function drawAdultBody(g, swim) {
   const tw = Math.sin(time * 3 + g.id) * 1.2 + (g.state === 'eat' ? Math.sin(g.peckPh * 0.5) * 2 : 0);
   ctx.fillStyle = C.tail || '#1b1816';
   ctx.beginPath(); ctx.moveTo(-22, -34); ctx.quadraticCurveTo(-36, -38 + tw, -43, -40 + tw); ctx.lineTo(-40, -30 + tw * .5); ctx.quadraticCurveTo(-32, -24, -20, -22); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#f6f2ea'; ctx.beginPath(); ctx.ellipse(-28, -24, 8, 3.6, -0.3, 0, TAU); ctx.fill();
+  ctx.fillStyle = C.under || '#f6f2ea'; ctx.beginPath(); ctx.ellipse(-28, -24, 8, 3.6, -0.3, 0, TAU); ctx.fill();
   // body
   let gr = ctx.createLinearGradient(0, -44, 0, -10);
   gr.addColorStop(0, C.back); gr.addColorStop(0.45, C.body); gr.addColorStop(0.8, C.breast); gr.addColorStop(1, C.belly);
@@ -1099,9 +1426,11 @@ function drawAdultBody(g, swim) {
   gr = ctx.createRadialGradient(16, -30, 2, 16, -28, 15); gr.addColorStop(0, C.belly); gr.addColorStop(1, 'rgba(214,202,182,0)');
   ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(15, -27, 14, 12, 0, 0, TAU); ctx.fill();
   // barring on flank
-  ctx.strokeStyle = C.tail ? 'rgba(120,135,145,.14)' : 'rgba(60,45,30,.18)'; ctx.lineWidth = 1.2;
+  ctx.strokeStyle = C.bar || (C.tail ? 'rgba(120,135,145,.14)' : 'rgba(60,45,30,.18)'); ctx.lineWidth = 1.2;
   for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.arc(-6 + k * 7, -22, 8, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke(); }
   if (g.variant === 'piebald') piebaldPatches(g, 'body');
+  if (C.spot) { ctx.fillStyle = C.spot; ctx.beginPath(); ctx.ellipse(13, -24, 4, 3.4, 0, 0, TAU); ctx.fill(); }
+  if (g.type === 'barnacle') { ctx.fillStyle = '#121314'; ctx.beginPath(); ctx.ellipse(16, -30, 9, 9, 0, 0, TAU); ctx.fill(); }
   drawLeg(g, 0, C, swim);
   // folded wing
   if (!open || g.wing < 0.5) {
@@ -1110,13 +1439,13 @@ function drawAdultBody(g, swim) {
     ctx.beginPath(); ctx.moveTo(14, -37); ctx.quadraticCurveTo(-6, -44, -34, -36); ctx.lineTo(-40, -33); ctx.quadraticCurveTo(-20, -25, 8, -28); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = C.edge; ctx.lineWidth = 1.1;
     for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(8 - k * 10, -37 + k * 0.4); ctx.quadraticCurveTo(4 - k * 10, -32, 8 - k * 10, -29); ctx.stroke(); }
-    ctx.fillStyle = C.prim; ctx.beginPath(); ctx.moveTo(-22, -37); ctx.quadraticCurveTo(-32, -38, -41, -34); ctx.quadraticCurveTo(-30, -31, -20, -31); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = C.primF || C.prim; ctx.beginPath(); ctx.moveTo(-22, -37); ctx.quadraticCurveTo(-32, -38, -41, -34); ctx.quadraticCurveTo(-30, -31, -20, -31); ctx.closePath(); ctx.fill();
     if (g.variant === 'piebald') piebaldPatches(g, 'wing');
     ctx.restore();
   }
   // neck + head
   const base = [17, -35];
-  const up = [g.type === 'swan' ? 22 : 27, -35 - 43 * nl - g.stretch * 4], down = [47, -5], fwd = [56, -38], back = [-8, -44];
+  const up = [swanish ? 22 : 27, -35 - 43 * nl - g.stretch * 4], down = [47, -5], fwd = [56, -38], back = [-8, -44];
   const honkUp = g.honkT > 0 ? 1 : 0;
   let hx = up[0], hy = up[1] - honkUp * 4;
   hx = lerp(hx, down[0], g.neckDown); hy = lerp(hy, down[1], g.neckDown);
@@ -1129,7 +1458,7 @@ function drawAdultBody(g, swim) {
   if (g.state === 'eat') { const pk = Math.max(0, Math.sin(g.peckPh)); hy += pk * 3; hx += pk * 1.5; }
   hy += g.look * 2;
   const cpx = lerp(base[0] + 14, base[0] - 4, g.preen) + g.neckFwd * 8, cpy = lerp(base[1] - 18, base[1] - 14, g.preen) + g.neckDown * 18;
-  ctx.strokeStyle = C.head; ctx.lineCap = 'round';
+  ctx.strokeStyle = C.neck || C.head; ctx.lineCap = 'round';
   const qb = (t, a0, a1, a2) => (1 - t) * (1 - t) * a0 + 2 * (1 - t) * t * a1 + t * t * a2;
   let px0 = base[0] - 1.5, py0 = base[1] + 2;
   for (let i = 1; i <= 8; i++) {
@@ -1146,16 +1475,19 @@ function drawAdultBody(g, swim) {
   ctx.save(); ctx.translate(hx, hy); ctx.rotate(ha);
   ctx.fillStyle = C.head; ctx.beginPath(); ctx.ellipse(0, 0, 9, 6.6, 0, 0, TAU); ctx.fill();
   // chinstrap
-  ctx.fillStyle = C.strap; ctx.beginPath(); ctx.moveTo(-4, -3.5); ctx.quadraticCurveTo(2, -1, 3, 5.6); ctx.quadraticCurveTo(-2, 7.4, -6, 4); ctx.quadraticCurveTo(-7, 0, -4, -3.5); ctx.closePath(); ctx.fill();
+  if (C.strap) { ctx.fillStyle = C.strap; ctx.beginPath(); ctx.moveTo(-4, -3.5); ctx.quadraticCurveTo(2, -1, 3, 5.6); ctx.quadraticCurveTo(-2, 7.4, -6, 4); ctx.quadraticCurveTo(-7, 0, -4, -3.5); ctx.closePath(); ctx.fill(); }
+  if (C.face) { ctx.fillStyle = C.face; ctx.beginPath(); ctx.ellipse(1.2, 1, 7.2, 5.4, 0.1, 0, TAU); ctx.fill(); ctx.fillStyle = C.head; ctx.beginPath(); ctx.ellipse(-2, -4.4, 7.4, 3.2, 0.15, 0, TAU); ctx.fill(); ctx.strokeStyle = C.head; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(3, -2.2); ctx.lineTo(7.4, -0.4); ctx.stroke(); }
+  if (C.patch) { ctx.fillStyle = C.patch; ctx.beginPath(); ctx.ellipse(2.6, -2, 3.6, 2.8, 0.2, 0, TAU); ctx.fill(); ctx.strokeStyle = C.patch; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(5.5, -1); ctx.lineTo(7.6, 0.4); ctx.stroke(); }
   if (g.variant === 'piebald' && pieData(g).head) { const P = g.pie; ctx.save(); ctx.beginPath(); ctx.ellipse(0, 0, 9, 6.6, 0, 0, TAU); ctx.clip(); fillBlobs([blobShape(seeded(g.id + 99), P.headX, P.headY, 3.6)]); ctx.restore(); }
   // beak
-  if (g.type === 'swan') { ctx.fillStyle = '#1b1b1b'; ctx.beginPath(); ctx.moveTo(2.5, -3); ctx.lineTo(8, -2.8); ctx.lineTo(8, 2); ctx.lineTo(4, 0.6); ctx.closePath(); ctx.fill(); }
+  if (swanish) { ctx.fillStyle = C.knob || '#1b1b1b'; ctx.beginPath(); ctx.moveTo(2.5, -3); ctx.lineTo(8, -2.8); ctx.lineTo(8, 2); ctx.lineTo(4, 0.6); ctx.closePath(); ctx.fill(); }
   const bo = g.beak * 0.45;
-  ctx.save(); if (g.type === 'swan') { ctx.translate(7.5, 1); ctx.scale(1.45, 1.15); ctx.translate(-7.5, -1); }
+  ctx.save(); if (swanish) { ctx.translate(7.5, 1); ctx.scale(1.45, 1.15); ctx.translate(-7.5, -1); }
   ctx.fillStyle = C.beak;
   ctx.save(); ctx.translate(7.5, 0.8); ctx.rotate(-bo * 0.4);
   ctx.beginPath(); ctx.moveTo(0, -2.6); ctx.quadraticCurveTo(6, -2.2, 9.5, 0.6); ctx.lineTo(0, 1.2); ctx.closePath(); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(1, -2, 4, 0.8);
+  if (C.band) { ctx.fillStyle = C.band; ctx.beginPath(); ctx.moveTo(6.2, -1.9); ctx.lineTo(7.4, -1.4); ctx.lineTo(7.2, 1.2); ctx.lineTo(6, 1.2); ctx.closePath(); ctx.fill(); }
   ctx.restore();
   ctx.save(); ctx.translate(7.5, 1.2); ctx.rotate(bo * 0.7); ctx.fillStyle = C.beak;
   ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(8.5, 0.4); ctx.quadraticCurveTo(4, 2.6, 0, 2.2); ctx.closePath(); ctx.fill();
@@ -1164,7 +1496,7 @@ function drawAdultBody(g, swim) {
   ctx.restore(); ctx.restore();
   // eye
   if (g.blinkT > 0) { ctx.strokeStyle = '#555'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(1.5, -2.2); ctx.lineTo(4.5, -2.2); ctx.stroke(); }
-  else { ctx.fillStyle = '#2a1d10'; ctx.beginPath(); ctx.arc(3, -2.2, 1.7, 0, TAU); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(3.5, -2.8, 0.6, 0, TAU); ctx.fill(); }
+  else { if (g.type === 'egyptian') { ctx.fillStyle = '#e8a33a'; ctx.beginPath(); ctx.arc(3, -2.2, 2.2, 0, TAU); ctx.fill(); } ctx.fillStyle = '#2a1d10'; ctx.beginPath(); ctx.arc(3, -2.2, 1.7, 0, TAU); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(3.5, -2.8, 0.6, 0, TAU); ctx.fill(); }
   if (g.angry || g.type === 'bully') { ctx.strokeStyle = g.angry ? '#ff7b6b' : 'rgba(255,255,255,.6)'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(0.5, -5.2); ctx.lineTo(5.5, -3.6); ctx.stroke(); }
   ctx.restore();
   if (open) drawOpenWing(g, C, false);
@@ -1209,9 +1541,22 @@ const MALLARD = {
   f: {back: '#6b5238', body: '#9b7d58', breast: '#a88a64', belly: '#cdb592', wing: '#6e5a44', prim: '#3a2e22', head: '#8e7454', bill: '#d9823a', leg: '#ec8a2c', spec: '#3b4fb8'},
 };
 const COOT = {back: '#2e3134', body: '#3d4145', breast: '#363a3e', belly: '#50555a', wing: '#2b2e31', prim: '#1c1e20', head: '#141516', bill: '#f2efe6', leg: '#9dae4a', spec: '#2b2e31'};
+const WHISTLER = {back: '#8a4a2a', body: '#b0603a', breast: '#a85a34', belly: '#221e1c', wing: '#7a4428', prim: '#1f1a17', edge: '#c9a07a', head: '#aca398', bill: '#e8563a', leg: '#ee8f8f', spec: '#f2efe6'};
+const LOON = {back: '#141616', body: '#1d2121', breast: '#1d2121', belly: '#ecebe6', wing: '#161818', prim: '#0e0f0f', edge: '#3a3f3f', head: '#13221d', bill: '#16181a', leg: '#2a2c2c', spec: '#161818', eye: '#c42a24', billType: 'dagger'};
+const DPAL = {
+  duck: DUCK, mallard: MALLARD, coot: {m: COOT, f: COOT}, whistler: {m: WHISTLER, f: WHISTLER}, loon: {m: LOON, f: LOON},
+  mandarin: {m: {back: '#3a3540', body: '#d9a46a', breast: '#5a2f5e', belly: '#f2ece0', wing: '#4b3c30', prim: '#2a2522', edge: '#8a7a6a', head: '#d99a62', bill: '#d94a3a', leg: '#e0a050', spec: '#2f5aa0'},
+             f: {back: '#6e6660', body: '#8c837a', breast: '#9a9088', belly: '#ece6dc', wing: '#5e5650', prim: '#2a2522', edge: '#9a9088', head: '#8a827a', bill: '#c9a090', leg: '#c9a060', spec: '#3a5a9a'}},
+  harlequin: {m: {back: '#3a4562', body: '#465474', breast: '#435070', belly: '#5a6684', wing: '#36405a', prim: '#20263a', edge: '#f4f4f4', head: '#34405e', bill: '#5a5f6a', leg: '#8a8a7a', spec: '#5a3a8a'},
+              f: {back: '#5a4e44', body: '#6e6052', breast: '#76685a', belly: '#9a8c7c', wing: '#544a40', prim: '#2e2822', edge: '#8a7c6c', head: '#5e5246', bill: '#4a4a4a', leg: '#7a7a6a', spec: '#5a4e44'}},
+  merganser: {m: {back: '#1e1c1e', body: '#b8673a', breast: '#f4f2ec', belly: '#efe9dd', wing: '#2a2628', prim: '#151314', edge: '#e8e6e0', head: '#141314', bill: '#1c1c1c', leg: '#d4a040', spec: '#f2f0ea', billType: 'thin'},
+              f: {back: '#5a5048', body: '#8a7a68', breast: '#9a8c7a', belly: '#e6dfd2', wing: '#4e463e', prim: '#2a2420', edge: '#8a7c6c', head: '#8a6a4a', bill: '#c99a5a', leg: '#c99a4a', spec: '#d8d4ca', billType: 'thin'}},
+};
+const DUCKISH = new Set(Object.keys(DPAL));
+
 function drawDuckBody(g, swim) {
   const kind = g.type, wood = kind === 'duck', mal = kind === 'mallard', coot = kind === 'coot', male = g.sex === 'm';
-  const C = mal ? MALLARD[g.sex] : coot ? COOT : DUCK[g.sex];
+  const C = DPAL[kind][g.sex] || DPAL[kind].m, D = DDECOR[kind];
   // legs
   if (swim < 0.6 && g.z < 4) for (let i = 1; i >= 0; i--) {
     const ph = g.walkPh + i * Math.PI, sw = Math.sin(ph) * g.walkAmt, lift = Math.max(0, Math.cos(ph)) * g.walkAmt * 3;
@@ -1243,7 +1588,8 @@ function drawDuckBody(g, swim) {
     ctx.strokeStyle = 'rgba(70,70,70,.18)'; ctx.lineWidth = 0.6;
     for (let k = 0; k < 8; k++) { ctx.beginPath(); ctx.moveTo(-12 + k * 2.6, -18); ctx.lineTo(-13 + k * 2.6, -10); ctx.stroke(); }
     ctx.fillStyle = C.breast; ctx.beginPath(); ctx.ellipse(11, -15.5, 7.5, 7.2, 0, 0, TAU); ctx.fill();
-  } else if (!coot) {
+  } else if (D) D(g, male, 'body', C);
+  else if (!coot) {
     ctx.fillStyle = mal ? 'rgba(60,40,20,.45)' : 'rgba(240,230,210,.5)';
     for (let k = 0; k < (mal ? 18 : 10); k++) { ctx.beginPath(); ctx.ellipse(-12 + (k * 4.3) % 25, -19 + (k * 3.1) % 10, mal ? 1.4 : 0.8, mal ? 0.8 : 0.8, 0.4, 0, TAU); ctx.fill(); }
   }
@@ -1254,6 +1600,7 @@ function drawDuckBody(g, swim) {
       ctx.fillStyle = C.spec; ctx.beginPath(); ctx.moveTo(-6, -21.5); ctx.lineTo(-15, -20.5); ctx.lineTo(-14, -18); ctx.lineTo(-5, -18.5); ctx.closePath(); ctx.fill();
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(-15.5, -21); ctx.lineTo(-14.5, -17.8); if (mal) { ctx.moveTo(-5.5, -21.7); ctx.lineTo(-4.6, -18.5); } ctx.stroke();
     }
+    if (D) D(g, male, 'wing', C);
   }
   // neck / head
   const base = [9, -22];
@@ -1266,8 +1613,10 @@ function drawDuckBody(g, swim) {
   ctx.strokeStyle = wood && male ? '#16241e' : C.head; ctx.lineWidth = 7; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(base[0], base[1]); ctx.quadraticCurveTo(base[0] + 6, base[1] - 6 + g.neckDown * 10, hx - 1, hy + 2); ctx.stroke();
   if (mal && male) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; const cx = lerp(base[0], hx, 0.35), cy = lerp(base[1], hy, 0.35); ctx.beginPath(); ctx.moveTo(cx - 3.2, cy + 1.5); ctx.lineTo(cx + 3.2, cy - 1); ctx.stroke(); }
+  if (D) D(g, male, 'neck', C, {bx: base[0], by: base[1], hx, hy});
   const ha = lerp(0.12, 1.3, g.neckDown);
   ctx.save(); ctx.translate(hx, hy); ctx.rotate(ha);
+  if (D) D(g, male, 'crest', C);
   if (wood) { ctx.fillStyle = male ? '#1a3f33' : '#5c564f'; ctx.beginPath(); ctx.moveTo(2, -5); ctx.quadraticCurveTo(-8, -6.5, -13, (male ? 1.5 : -1) + Math.sin(time * 2 + g.id) * 0.4); ctx.quadraticCurveTo(-6, 0.5, -1, 2); ctx.closePath(); ctx.fill(); }
   ctx.fillStyle = C.head; ctx.beginPath(); ctx.ellipse(0, 0, coot ? 5.8 : 6.8, coot ? 5 : 5.4, 0, 0, TAU); ctx.fill();
   if (wood && male) {
@@ -1289,12 +1638,17 @@ function drawDuckBody(g, swim) {
     ctx.strokeStyle = '#4a3a28'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(6, -0.8); ctx.lineTo(-5, -0.4); ctx.stroke();
   } else if (coot) {
     ctx.fillStyle = '#c23a2c'; ctx.beginPath(); ctx.arc(2, -1, 1.2, 0, TAU); ctx.fill();
-  }
+  } else if (D) D(g, male, 'head', C);
+  if (C.eye && !(g.blinkT > 0)) { ctx.fillStyle = C.eye; ctx.beginPath(); ctx.arc(2.3, -1.2, 1.25, 0, TAU); ctx.fill(); }
   if (g.blinkT > 0) { ctx.fillStyle = C.head; ctx.beginPath(); ctx.arc(2.2, -1.2, 1.5, 0, TAU); ctx.fill(); }
   else { ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(2.3, -1.2, 0.6, 0, TAU); ctx.fill(); }
   // bill
   const bo = g.beak * 0.4;
-  if (coot) {
+  if (C.billType) {
+    const L = C.billType === 'dagger' ? 11 : 8, th = C.billType === 'dagger' ? 2.1 : 1.3;
+    ctx.fillStyle = C.bill; ctx.save(); ctx.translate(5.6, 0.4); ctx.rotate(-bo * 0.3); ctx.beginPath(); ctx.moveTo(0, -th); ctx.lineTo(L, 0.2); ctx.lineTo(0, 0.6); ctx.closePath(); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.translate(5.6, 0.9); ctx.rotate(bo * 0.6); ctx.fillStyle = C.bill; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(L - 0.6, 0.1); ctx.lineTo(0, th * 0.7); ctx.closePath(); ctx.fill(); ctx.restore();
+  } else if (coot) {
     ctx.fillStyle = '#f4f1e8'; ctx.beginPath(); ctx.ellipse(4, -3.6, 1.6, 2.4, -0.3, 0, TAU); ctx.fill(); // frontal shield
     ctx.save(); ctx.translate(4.8, 0); ctx.rotate(-bo * 0.3); ctx.beginPath(); ctx.moveTo(0, -2.6); ctx.lineTo(6.5, 0.4); ctx.lineTo(0, 1); ctx.fill(); ctx.restore();
     ctx.save(); ctx.translate(4.8, 0.6); ctx.rotate(bo * 0.6); ctx.fillStyle = '#e8e4d8'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(6, 0.2); ctx.lineTo(0, 1.6); ctx.fill(); ctx.restore();
@@ -1349,30 +1703,32 @@ function longLegs(g, col, col2, hipY) {
   }
 }
 function drawCrane(g) {
-  const hop = g.danceT > 0 ? Math.abs(Math.sin(g.danceT * 5)) * 9 : 0, CC = {wing: '#8f8b83', prim: '#3d3b38', edge: '#b9b5ad'};
+  const wh = g.type === 'whooping', hop = g.danceT > 0 ? Math.abs(Math.sin(g.danceT * 5)) * 9 : 0, CC = wh ? {wing: '#f2f2ee', prim: '#1d1d1f', edge: '#dcdcd6'} : {wing: '#8f8b83', prim: '#3d3b38', edge: '#b9b5ad'};
   ctx.translate(0, -hop);
-  longLegs(g, '#3d3b38', '#2c2b29', -46);
+  longLegs(g, wh ? '#26262a' : '#3d3b38', wh ? '#1a1a1d' : '#2c2b29', -46);
   const open = g.wing > 0.08;
   if (open) { ctx.save(); ctx.translate(2, -26); ctx.scale(0.95, 0.95); drawOpenWing(g, CC, true); ctx.restore(); }
-  ctx.fillStyle = '#8a857c'; ctx.beginPath(); ctx.moveTo(-14, -60); ctx.quadraticCurveTo(-30, -58, -36, -47); ctx.quadraticCurveTo(-28, -50, -24, -44); ctx.quadraticCurveTo(-18, -48, -12, -50); ctx.closePath(); ctx.fill(); // bustle
+  ctx.fillStyle = wh ? '#ececE7' : '#8a857c'; ctx.beginPath(); ctx.moveTo(-14, -60); ctx.quadraticCurveTo(-30, -58, -36, -47); ctx.quadraticCurveTo(-28, -50, -24, -44); ctx.quadraticCurveTo(-18, -48, -12, -50); ctx.closePath(); ctx.fill(); // bustle
   ctx.strokeStyle = 'rgba(60,55,50,.35)'; ctx.lineWidth = 0.8; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(-16 - k * 3, -57 + k); ctx.quadraticCurveTo(-26 - k * 2, -54, -30 - k, -46 + k); ctx.stroke(); }
-  const gr = ctx.createLinearGradient(0, -68, 0, -46); gr.addColorStop(0, '#9b968c'); gr.addColorStop(0.5, '#aaa59b'); gr.addColorStop(1, '#c3beb4');
+  const gr = ctx.createLinearGradient(0, -68, 0, -46); gr.addColorStop(0, wh ? '#ededE8' : '#9b968c'); gr.addColorStop(0.5, wh ? '#f7f7f3' : '#aaa59b'); gr.addColorStop(1, wh ? '#ffffff' : '#c3beb4');
   ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(0, -56, 21, 10.5, -0.12, 0, TAU); ctx.fill();
-  ctx.fillStyle = 'rgba(176,122,74,.32)'; ctx.beginPath(); ctx.ellipse(-4, -60, 15, 5, -0.15, 0, TAU); ctx.fill(); // rusty wash
-  if (!open || g.wing < 0.5) { ctx.fillStyle = '#958f85'; ctx.beginPath(); ctx.moveTo(14, -63); ctx.quadraticCurveTo(-4, -68, -22, -58); ctx.quadraticCurveTo(-4, -52, 12, -56); ctx.closePath(); ctx.fill(); }
+  if (!wh) { ctx.fillStyle = 'rgba(176,122,74,.32)'; ctx.beginPath(); ctx.ellipse(-4, -60, 15, 5, -0.15, 0, TAU); ctx.fill(); } // rusty wash
+  if (!open || g.wing < 0.5) { ctx.fillStyle = wh ? '#f0f0eb' : '#958f85'; ctx.beginPath(); ctx.moveTo(14, -63); ctx.quadraticCurveTo(-4, -68, -22, -58); ctx.quadraticCurveTo(-4, -52, 12, -56); ctx.closePath(); ctx.fill();
+    if (wh) { ctx.fillStyle = '#1d1d1f'; ctx.beginPath(); ctx.moveTo(-14, -60); ctx.quadraticCurveTo(-24, -58, -27, -52); ctx.quadraticCurveTo(-20, -55, -12, -56); ctx.closePath(); ctx.fill(); } }
   const base = [15, -60];
   let hx = lerp(26, 44, g.neckDown), hy = lerp(-104, -6, g.neckDown);
   if (g.danceT > 0) { hx = 20; hy = -112 + Math.sin(g.danceT * 5) * 3; }
   hx += Math.cos(g.walkPh * 2) * 1.5 * g.walkAmt + Math.sin(time * 0.8 + g.id) * 0.8; hy += Math.sin(time * 1.1 + g.id) * 0.6 - (g.honkT > 0 ? 3 : 0);
   if (g.state === 'eat') hy += Math.max(0, Math.sin(g.peckPh)) * 3;
-  ctx.strokeStyle = '#a19c92'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.strokeStyle = wh ? '#f4f4f0' : '#a19c92'; ctx.lineWidth = 5; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(base[0], base[1]); ctx.quadraticCurveTo(base[0] + 10 + g.neckDown * 18, lerp(base[1] - 22, base[1] + 10, g.neckDown), hx, hy + 2); ctx.stroke();
   ctx.save(); ctx.translate(hx, hy); ctx.rotate(lerp(0.2, 1.4, g.neckDown) - (g.honkT > 0 || g.danceT > 0 ? 0.6 : 0));
-  ctx.fillStyle = '#a29d93'; ctx.beginPath(); ctx.ellipse(0, 0.5, 5.6, 4.2, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = wh ? '#f6f6f2' : '#a29d93'; ctx.beginPath(); ctx.ellipse(0, 0.5, 5.6, 4.2, 0, 0, TAU); ctx.fill();
   ctx.fillStyle = '#f2efe8'; ctx.beginPath(); ctx.ellipse(-0.5, 2, 3.6, 2.2, 0, 0, TAU); ctx.fill();
-  ctx.fillStyle = '#c8352b'; ctx.beginPath(); ctx.ellipse(1.6, -2.6, 3.4, 2, -0.1, 0, TAU); ctx.fill();
-  ctx.fillStyle = '#e07a2a'; ctx.beginPath(); ctx.arc(2.2, -0.6, 0.9, 0, TAU); ctx.fill(); ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(2.3, -0.6, 0.45, 0, TAU); ctx.fill();
-  const bo = g.beak * 0.3; ctx.fillStyle = '#33312e';
+  ctx.fillStyle = '#c8352b'; ctx.beginPath(); ctx.ellipse(wh ? 0.6 : 1.6, wh ? -3.2 : -2.6, wh ? 3 : 3.4, wh ? 1.6 : 2, -0.1, 0, TAU); ctx.fill();
+  if (wh) { ctx.fillStyle = '#c8352b'; ctx.beginPath(); ctx.ellipse(3.4, 0.4, 1.8, 1.6, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#1d1d1f'; ctx.beginPath(); ctx.moveTo(4.5, 1.2); ctx.quadraticCurveTo(1, 3, -2.5, 4.4); ctx.lineTo(-1.8, 2.8); ctx.quadraticCurveTo(1.5, 1.8, 4.5, 0.4); ctx.closePath(); ctx.fill(); }
+  ctx.fillStyle = wh ? '#e8c234' : '#e07a2a'; ctx.beginPath(); ctx.arc(2.2, -0.6, 0.9, 0, TAU); ctx.fill(); ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(2.3, -0.6, 0.45, 0, TAU); ctx.fill();
+  const bo = g.beak * 0.3; ctx.fillStyle = wh ? '#5a5640' : '#33312e';
   ctx.save(); ctx.rotate(-bo * 0.3); ctx.beginPath(); ctx.moveTo(4.5, -1.2); ctx.lineTo(17, 0.8); ctx.lineTo(4.5, 0.8); ctx.fill(); ctx.restore();
   ctx.save(); ctx.rotate(bo * 0.5); ctx.beginPath(); ctx.moveTo(4.5, 0.8); ctx.lineTo(16.5, 1.1); ctx.lineTo(4.5, 2); ctx.fill(); ctx.restore();
   ctx.restore();
@@ -1432,8 +1788,155 @@ function drawGoslingBody(g, swim) {
   else { ctx.fillStyle = '#1b1610'; ctx.beginPath(); ctx.arc(2.5, -1.5, 1.6, 0, TAU); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(3, -2.1, 0.55, 0, TAU); ctx.fill(); }
   ctx.restore();
 }
+// ---------- new species drawers ----------
+const WADE = {
+  flamingo: {leg: '#e98a9b', leg2: '#cf7183', b: ['#f08ea3', '#f4a8b7', '#f9ccd4'], wing: '#ec7890', prim: '#1f1b1d', neck: '#f39fb0', head: '#f5a9b8', eye: '#f3d03a', hip: -60, body: [21, 10.5], nw: 4},
+  spoonbill: {leg: '#c55a66', leg2: '#a84a56', b: ['#e47e98', '#ec9db1', '#f3bfcc'], wing: '#e06688', prim: '#c84a6c', neck: '#f6f1ee', head: '#c3cba6', eye: '#d6362b', hip: -46, body: [19, 9.5], nw: 4.4, shoulder: '#c22a48'},
+  ibis: {leg: '#df5a4c', leg2: '#c04a3e', b: ['#e9e9e3', '#f4f4ef', '#ffffff'], wing: '#efefea', prim: '#26262a', neck: '#f4f4ef', head: '#f1f1ec', eye: '#bfd9ea', hip: -38, body: [16, 8.5], nw: 3.6, face: '#e2604c'},
+};
+function drawWader(g) {
+  const C = WADE[g.type], t = g.type, hip = C.hip, bx = C.body[0], by = C.body[1], WC = {wing: C.wing, prim: C.prim, edge: 'rgba(255,255,255,.35)'};
+  longLegs(g, C.leg, C.leg2, hip);
+  const cy = hip - by * 0.55, open = g.wing > 0.08, wk = bx / 22;
+  if (open) { ctx.save(); ctx.translate(2, cy - 4 + 34 * wk); ctx.scale(wk, wk); drawOpenWing(g, WC, true); ctx.restore(); }
+  ctx.fillStyle = C.prim; ctx.beginPath(); ctx.moveTo(-bx * 0.5, cy - 3); ctx.lineTo(-bx * 1.22, cy + 1.5); ctx.lineTo(-bx * 0.55, cy + 4); ctx.closePath(); ctx.fill();
+  const gr = ctx.createLinearGradient(0, cy - by, 0, cy + by); gr.addColorStop(0, C.b[0]); gr.addColorStop(0.5, C.b[1]); gr.addColorStop(1, C.b[2]);
+  ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(0, cy, bx, by, -0.12, 0, TAU); ctx.fill();
+  if (!open || g.wing < 0.5) {
+    ctx.fillStyle = C.wing; ctx.beginPath(); ctx.moveTo(bx * 0.7, cy - by * 0.7); ctx.quadraticCurveTo(-bx * 0.2, cy - by * 1.2, -bx * 1.15, cy - 0.5); ctx.quadraticCurveTo(-bx * 0.3, cy + by * 0.35, bx * 0.55, cy - by * 0.15); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = C.prim; ctx.beginPath(); ctx.moveTo(-bx * 0.62, cy - by * 0.55); ctx.quadraticCurveTo(-bx * 1.0, cy - by * 0.45, -bx * 1.2, cy - 0.3); ctx.quadraticCurveTo(-bx * 0.9, cy + by * 0.1, -bx * 0.6, cy - by * 0.05); ctx.closePath(); ctx.fill();
+    if (C.shoulder) { ctx.fillStyle = C.shoulder; ctx.beginPath(); ctx.ellipse(bx * 0.25, cy - by * 0.5, bx * 0.3, by * 0.25, -0.15, 0, TAU); ctx.fill(); }
+  }
+  const top = SP(g).top, base = [bx * 0.72, cy - by * 0.45], fl = t === 'flamingo';
+  let hx = lerp(bx * 0.85 + 5, fl ? 30 : 38, g.neckDown), hy = lerp(-top + 7, fl ? -10 : -5, g.neckDown);
+  hx += Math.cos(g.walkPh * 2) * 1.5 * g.walkAmt + Math.sin(time * 0.8 + g.id) * 0.8; hy += Math.sin(time * 1.1 + g.id) * 0.6 - (g.honkT > 0 ? 3 : 0);
+  if (g.state === 'eat') hy += Math.max(0, Math.sin(g.peckPh)) * 3;
+  ctx.strokeStyle = C.neck; ctx.lineWidth = C.nw; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(base[0], base[1]);
+  if (fl) { const up = 1 - g.neckDown; ctx.bezierCurveTo(base[0] + 18, base[1] - 10 * up + 10 * g.neckDown, hx - 16 * up, hy + top * 0.32 * up, hx, hy + 2); }
+  else ctx.quadraticCurveTo(base[0] + 8 + g.neckDown * 16, lerp(base[1] - 20, base[1] + 8, g.neckDown), hx, hy + 2);
+  ctx.stroke();
+  ctx.save(); ctx.translate(hx, hy); ctx.rotate(lerp(0.15, fl ? 2.6 : 1.35, g.neckDown) - (g.honkT > 0 ? 0.5 : 0));
+  ctx.fillStyle = C.head; ctx.beginPath(); ctx.ellipse(0, 0, t === 'ibis' ? 4.2 : 4.8, t === 'ibis' ? 3.4 : 3.8, 0, 0, TAU); ctx.fill();
+  if (C.face) { ctx.fillStyle = C.face; ctx.beginPath(); ctx.ellipse(2.6, 0.2, 2.4, 2, 0, 0, TAU); ctx.fill(); }
+  ctx.fillStyle = C.eye; ctx.beginPath(); ctx.arc(1.6, -0.8, 0.95, 0, TAU); ctx.fill(); ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(1.7, -0.8, 0.45, 0, TAU); ctx.fill();
+  if (fl) {
+    ctx.fillStyle = '#f3e3dc'; ctx.beginPath(); ctx.moveTo(3, -2.8); ctx.quadraticCurveTo(8, -3.2, 10.2, -1.2); ctx.quadraticCurveTo(12.6, 2, 12, 6.4); ctx.lineTo(10.4, 6.4); ctx.quadraticCurveTo(9.8, 3.2, 7.4, 2.4); ctx.quadraticCurveTo(5, 2.6, 3, 2.4); ctx.closePath(); ctx.fill();
+    ctx.save(); ctx.clip(); ctx.fillStyle = '#1d1a1c'; ctx.beginPath(); ctx.moveTo(9.6, -4); ctx.lineTo(16, -4); ctx.lineTo(16, 9); ctx.lineTo(8.6, 9); ctx.closePath(); ctx.fill(); ctx.restore();
+  } else if (t === 'spoonbill') {
+    ctx.fillStyle = '#98a189'; ctx.beginPath(); ctx.moveTo(3.5, -1.3); ctx.lineTo(14.5, -0.9); ctx.lineTo(14.5, 0.9); ctx.lineTo(3.5, 1.4); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(16.6, 0, 3.3, 2.3, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(40,45,35,.4)'; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.moveTo(4, 0.1); ctx.lineTo(18.5, 0.1); ctx.stroke();
+  } else {
+    ctx.strokeStyle = '#e0604a'; ctx.lineCap = 'round'; ctx.lineWidth = 2.1; ctx.beginPath(); ctx.moveTo(3.6, 0.1); ctx.quadraticCurveTo(11.5, -0.6, 17, 5.6); ctx.stroke();
+    ctx.strokeStyle = '#8c2f24'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(15.2, 3.4); ctx.quadraticCurveTo(16.3, 4.4, 17, 5.6); ctx.stroke();
+  }
+  ctx.restore();
+  if (open) { ctx.save(); ctx.translate(2, cy - 4 + 34 * wk); ctx.scale(wk, wk); drawOpenWing(g, WC, false); ctx.restore(); }
+}
+function drawPelican(g, swim) {
+  const PC = {wing: '#f1f1ec', prim: '#1f1f22', edge: '#d6d6d0'}, open = g.wing > 0.08;
+  if (open) { ctx.save(); ctx.translate(-2, 2); ctx.scale(1.2, 1.2); drawOpenWing(g, PC, true); ctx.restore(); }
+  if (swim < 0.6 && g.z < 4) for (let i = 1; i >= 0; i--) {
+    const ph = g.walkPh + i * Math.PI, sw = Math.sin(ph) * g.walkAmt, lift = Math.max(0, Math.cos(ph)) * g.walkAmt * 4, fx = 2 + sw * 9;
+    ctx.globalAlpha = 1 - swim; ctx.strokeStyle = i ? '#c97a2a' : '#e9963a'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(2, -14); ctx.lineTo(fx, -lift); ctx.stroke();
+    ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.moveTo(fx - 3, -lift); ctx.lineTo(fx + 9, -lift + 0.5); ctx.lineTo(fx + 7, -lift + 2.4); ctx.lineTo(fx - 3, -lift + 2); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+  }
+  ctx.fillStyle = '#e4e4de'; ctx.beginPath(); ctx.moveTo(-26, -32); ctx.lineTo(-44, -33); ctx.lineTo(-42, -25); ctx.lineTo(-24, -22); ctx.closePath(); ctx.fill();
+  let gr = ctx.createLinearGradient(0, -44, 0, -9); gr.addColorStop(0, '#ececE7'); gr.addColorStop(0.5, '#f6f6f2'); gr.addColorStop(1, '#ffffff');
+  ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(-2, -26, 33, 16, -0.06, 0, TAU); ctx.fill();
+  if (!open || g.wing < 0.5) {
+    ctx.fillStyle = '#ebebe6'; ctx.beginPath(); ctx.moveTo(16, -38); ctx.quadraticCurveTo(-8, -46, -38, -36); ctx.lineTo(-44, -32); ctx.quadraticCurveTo(-20, -24, 10, -28); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = PC.prim; ctx.beginPath(); ctx.moveTo(-18, -39); ctx.quadraticCurveTo(-34, -40, -45, -33); ctx.quadraticCurveTo(-32, -29, -16, -31); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(160,160,150,.35)'; ctx.lineWidth = 1; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(10 - k * 9, -38); ctx.quadraticCurveTo(6 - k * 9, -33, 10 - k * 9, -29); ctx.stroke(); }
+  }
+  let hx = lerp(14, 42, g.neckDown), hy = lerp(-60, -6, g.neckDown);
+  hx += Math.cos(g.walkPh * 2) * 2 * g.walkAmt * (1 - swim * 0.7) + Math.sin(time * 0.8 + g.id) * 1; hy += Math.sin(time * 1.2 + g.id) * 0.7 - (g.honkT > 0 ? 3 : 0);
+  if (g.state === 'eat') hy += Math.max(0, Math.sin(g.peckPh)) * 3;
+  ctx.strokeStyle = '#f4f4f0'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(18, -34); ctx.quadraticCurveTo(30 + g.neckDown * 8, -46 + g.neckDown * 26, hx, hy + 3); ctx.stroke();
+  ctx.save(); ctx.translate(hx, hy); ctx.rotate(lerp(0.05, 1.2, g.neckDown) - (g.honkT > 0 ? 0.35 : 0));
+  ctx.fillStyle = '#f6f6f2'; ctx.beginPath(); ctx.ellipse(0, 0, 7.5, 6, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#efe4b8'; ctx.beginPath(); ctx.ellipse(-6, -3.5, 3.4, 2.2, -0.5, 0, TAU); ctx.fill();
+  const pouch = g.state === 'eat' ? 0.6 + 0.4 * Math.max(0, Math.sin(g.peckPh)) : 0.2 + g.beak * 0.4;
+  ctx.fillStyle = '#f2b04a'; ctx.beginPath(); ctx.moveTo(4, 1.2); ctx.lineTo(31, 1); ctx.quadraticCurveTo(18, 4 + pouch * 9, 4.5, 5.2); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#ee9636'; ctx.beginPath(); ctx.moveTo(4, -3); ctx.lineTo(32, -0.8); ctx.quadraticCurveTo(35.5, 0.4, 32.5, 1.6); ctx.lineTo(4, 1.6); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#e88a30'; ctx.beginPath(); ctx.moveTo(14, -2.2); ctx.lineTo(17, -5); ctx.lineTo(19, -1.8); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#f0b844'; ctx.beginPath(); ctx.arc(2, -1.8, 1.8, 0, TAU); ctx.fill();
+  if (g.blinkT > 0) { ctx.strokeStyle = '#a07a30'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(0.4, -1.8); ctx.lineTo(3.6, -1.8); ctx.stroke(); }
+  else { ctx.fillStyle = '#2a2016'; ctx.beginPath(); ctx.arc(2.1, -1.8, 0.85, 0, TAU); ctx.fill(); }
+  ctx.restore();
+  if (open) { ctx.save(); ctx.translate(-2, 2); ctx.scale(1.2, 1.2); drawOpenWing(g, PC, false); ctx.restore(); }
+}
+// extra markings for the duck-shaped birds, called at stages of drawDuckBody
+const DDECOR = {
+  whistler(g, male, st, C, P) {
+    if (st === 'body') { ctx.fillStyle = '#9a4e2c'; ctx.beginPath(); ctx.ellipse(11, -15.5, 7.2, 7, 0, 0, TAU); ctx.fill(); }
+    else if (st === 'head') { ctx.fillStyle = '#8a4a2a'; ctx.beginPath(); ctx.ellipse(-1, -2.8, 5.6, 2.6, 0, Math.PI, TAU); ctx.fill(); ctx.strokeStyle = '#f4efe6'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.arc(2.3, -1.2, 1.5, 0, TAU); ctx.stroke(); }
+  },
+  mandarin(g, male, st, C, P) {
+    if (male) {
+      if (st === 'body') {
+        ctx.fillStyle = '#5a2f5e'; ctx.beginPath(); ctx.ellipse(11, -15, 7.5, 7.5, 0, 0, TAU); ctx.fill();
+        ctx.lineCap = 'round'; ctx.lineWidth = 1.5; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.moveTo(5, -21); ctx.quadraticCurveTo(3.5, -15, 5, -9.5); ctx.moveTo(7.2, -21.5); ctx.quadraticCurveTo(5.8, -15, 7.2, -10); ctx.stroke();
+        ctx.strokeStyle = '#111'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(3.6, -21); ctx.quadraticCurveTo(2.1, -15, 3.6, -9.5); ctx.stroke();
+        ctx.strokeStyle = 'rgba(120,70,30,.35)'; ctx.lineWidth = 0.7; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.arc(-9 + k * 4, -14, 3, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke(); }
+      } else if (st === 'wing') {
+        ctx.fillStyle = '#e8862e'; ctx.strokeStyle = '#7a3a1a'; ctx.lineWidth = 0.7;
+        ctx.beginPath(); ctx.moveTo(-2, -23); ctx.quadraticCurveTo(-3, -34, -10, -35); ctx.quadraticCurveTo(-9, -28, -11, -22.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-5, -23); ctx.quadraticCurveTo(-6, -31, -12, -32); ctx.quadraticCurveTo(-11, -27, -13, -22.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else if (st === 'crest') {
+        ctx.fillStyle = '#a24a2a'; ctx.beginPath(); ctx.moveTo(2, -5); ctx.quadraticCurveTo(-8, -7.5, -14, 1 + Math.sin(time * 2 + g.id) * 0.4); ctx.quadraticCurveTo(-6, 1, -1, 2); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#2f5a48'; ctx.beginPath(); ctx.moveTo(2, -5.2); ctx.quadraticCurveTo(-6, -7.6, -11, -3); ctx.quadraticCurveTo(-5, -3.5, 0, -2); ctx.closePath(); ctx.fill();
+      } else if (st === 'head') {
+        ctx.fillStyle = '#2f4a40'; ctx.beginPath(); ctx.ellipse(0, -2.6, 6.6, 3, 0, Math.PI, TAU); ctx.fill();
+        ctx.fillStyle = '#f6f2ea'; ctx.beginPath(); ctx.moveTo(3.5, -2.6); ctx.quadraticCurveTo(-2, -4.6, -9, -2); ctx.quadraticCurveTo(-3, -1.2, 1.5, -0.6); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#ee8a34'; ctx.lineWidth = 0.9; for (let k = 0; k < 6; k++) { ctx.beginPath(); ctx.moveTo(1 - k * 0.8, 1.5); ctx.lineTo(-3 - k * 1.1, 6 + (k % 2) * 0.8); ctx.stroke(); }
+      }
+    } else if (st === 'head') { ctx.strokeStyle = '#f4f0e8'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.arc(2.3, -1.2, 1.5, 0, TAU); ctx.moveTo(0.8, -1.2); ctx.lineTo(-5, -0.4); ctx.stroke(); }
+    else if (st === 'crest') { ctx.fillStyle = C.head; ctx.beginPath(); ctx.moveTo(1, -4.5); ctx.quadraticCurveTo(-6, -5.5, -9.5, -1); ctx.quadraticCurveTo(-4, -0.5, 0, 1); ctx.closePath(); ctx.fill(); }
+  },
+  harlequin(g, male, st, C, P) {
+    if (male) {
+      if (st === 'body') {
+        ctx.fillStyle = '#a8502e'; ctx.beginPath(); ctx.ellipse(-5, -13.5, 11, 4.2, -0.05, 0, TAU); ctx.fill();
+        ctx.lineCap = 'round'; ctx.strokeStyle = '#111'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(7, -21); ctx.quadraticCurveTo(5.5, -15, 7, -9.5); ctx.stroke();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.3; ctx.stroke();
+      } else if (st === 'wing') { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(4, -22); ctx.quadraticCurveTo(-6, -25.5, -15, -22.5); ctx.stroke(); }
+      else if (st === 'neck') { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4; const cx = lerp(P.bx, P.hx, 0.45), cy = lerp(P.by, P.hy, 0.45); ctx.beginPath(); ctx.moveTo(cx - 3.4, cy + 1.6); ctx.lineTo(cx + 3.4, cy - 1); ctx.stroke(); }
+      else if (st === 'head') {
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(5.5, -3.4); ctx.quadraticCurveTo(3.4, -1, 5.4, 2); ctx.quadraticCurveTo(4.3, -0.6, 5.5, -3.4); ctx.fill();
+        ctx.beginPath(); ctx.arc(-2.2, 0.6, 1.2, 0, TAU); ctx.fill();
+        ctx.strokeStyle = '#b05a32'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(1.5, -3.6); ctx.quadraticCurveTo(-3, -4.6, -6, -2.5); ctx.stroke();
+      }
+    } else if (st === 'head') { ctx.fillStyle = '#f4f0e8'; ctx.beginPath(); ctx.arc(4.6, 0.6, 1.3, 0, TAU); ctx.arc(-2.2, 0.4, 1.3, 0, TAU); ctx.fill(); }
+  },
+  merganser(g, male, st, C, P) {
+    if (male) {
+      if (st === 'body') {
+        ctx.fillStyle = '#f4f2ec'; ctx.beginPath(); ctx.ellipse(11, -15, 7.5, 7.2, 0, 0, TAU); ctx.fill();
+        ctx.strokeStyle = '#141314'; ctx.lineCap = 'round'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(6, -21.5); ctx.quadraticCurveTo(4.5, -16, 6, -11); ctx.moveTo(9, -22); ctx.quadraticCurveTo(7.6, -17, 9, -12); ctx.stroke();
+      } else if (st === 'crest') {
+        const fan = 0.85 + 0.15 * Math.sin(time * 0.7 + g.id);
+        ctx.fillStyle = '#141314'; ctx.beginPath(); ctx.ellipse(-3, -3.2, 9 * fan, 7.6 * fan, -0.2, 0, TAU); ctx.fill();
+        ctx.fillStyle = '#fbfaf6'; ctx.beginPath(); ctx.ellipse(-4.2, -3.4, 6.2 * fan, 5 * fan, -0.2, 0, TAU); ctx.fill();
+      } else if (st === 'head') { ctx.fillStyle = '#e8c234'; ctx.beginPath(); ctx.arc(2.3, -1.2, 1.3, 0, TAU); ctx.fill(); }
+    } else if (st === 'crest') {
+      ctx.fillStyle = '#b07a4a'; ctx.beginPath(); ctx.moveTo(1, -5); for (let k = 0; k < 6; k++) { const a = Math.PI * (1.05 + k * 0.13); ctx.lineTo(-2 + Math.cos(a) * 10, -2 + Math.sin(a) * 7.5); ctx.lineTo(-2 + Math.cos(a + 0.07) * 6, -2 + Math.sin(a + 0.07) * 4.5); } ctx.lineTo(-1, 2); ctx.closePath(); ctx.fill();
+    }
+  },
+  loon(g, male, st, C, P) {
+    if (st === 'wing') {
+      ctx.fillStyle = 'rgba(250,250,245,.9)';
+      for (let r = 0; r < 3; r++) for (let k = 0; k < 7 - r; k++) { const x = 4 - k * 4 - r * 2, y = -22 + r * 2.6 + Math.abs(k - 3) * 0.3; ctx.fillRect(x, y, 1.4, 1.2); }
+    } else if (st === 'neck') {
+      ctx.strokeStyle = '#f4f4ee'; ctx.lineWidth = 0.7;
+      for (let k = 0; k < 4; k++) { const tt = 0.3 + k * 0.06, cx = lerp(P.bx, P.hx, tt), cy = lerp(P.by, P.hy, tt); ctx.beginPath(); ctx.moveTo(cx - 3.2, cy + 0.8); ctx.lineTo(cx + 3.2, cy - 0.6); ctx.stroke(); }
+    } else if (st === 'head') { ctx.fillStyle = 'rgba(80,140,110,.35)'; ctx.beginPath(); ctx.ellipse(-1, -2, 4.4, 2, -0.3, 0, TAU); ctx.fill(); }
+  },
+};
+
 function drawIndicators(g) {
-  if (g.z > 10 || g.state === 'leave') return;
+  if (g.z > 10 || g.state === 'leave' || g.diveT > 0) return;
   if (SP(g).ambient) return;
   const s = persp(g.y) * g.size, top = SP(g).top;
   const x = g.x, y = g.y - top * s - 6 * U;
@@ -1529,6 +2032,16 @@ function drawWater(P, sun) {
     ctx.strokeStyle = `rgba(255,255,255,${0.5 * (1 - k)})`; ctx.lineWidth = r.w * U;
     ctx.beginPath(); ctx.ellipse(r.x, r.y, rad, rad * 0.36, 0, 0, TAU); ctx.stroke();
   }
+  if (M.koi) { // koi gliding under the surface
+    for (let i = 0; i < 6; i++) {
+      const a = time * (0.12 + i * 0.015) * (i % 2 ? 1 : -1) + i * 1.9, cx = POND.cx + Math.cos(a) * POND.rx * (0.3 + (i % 3) * 0.17), cy = POND.cy + Math.sin(a) * POND.ry * (0.35 + (i % 2) * 0.2), sc = persp(cy), dir = (i % 2 ? 1 : -1) * Math.sign(Math.cos(a + Math.PI / 2)) || 1;
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(dir * sc * 1.7, sc * 1.7); ctx.globalAlpha = 0.75;
+      ctx.fillStyle = i % 3 === 1 ? '#f6f2ea' : '#f08a3a'; ctx.beginPath(); ctx.ellipse(0, 0, 9, 3, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(-14, -3 + Math.sin(time * 6 + i) * 1.4); ctx.lineTo(-14, 3 + Math.sin(time * 6 + i) * 1.4); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = i % 3 === 1 ? '#f08a3a' : '#f6f2ea'; ctx.beginPath(); ctx.ellipse(2, -0.5, 3, 1.6, 0, 0, TAU); ctx.fill();
+      ctx.restore();
+    }
+  }
   if (mapId === 'winter') {
     for (const fl of floes) { const s = persp(fl.y); ctx.fillStyle = 'rgba(240,247,253,.85)'; ctx.beginPath(); ctx.ellipse(fl.x, fl.y, fl.r * s, fl.r * 0.32 * s, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(170,195,215,.7)'; ctx.lineWidth = 1 * U; ctx.stroke(); }
     pondPath(ctx); ctx.strokeStyle = 'rgba(236,244,252,.88)'; ctx.lineWidth = 18 * U; ctx.stroke();
@@ -1542,8 +2055,31 @@ let curNight = 0;
 function drawProp(p) {
   const s = persp(p.y);
   ctx.save(); ctx.translate(p.x, p.y); ctx.scale(s, s);
-  if (p.k !== 'fountain') { ctx.fillStyle = 'rgba(20,35,15,.2)'; ctx.beginPath(); ctx.ellipse(4, 1, p.k === 'bench' ? 30 : 14, 4, 0, 0, TAU); ctx.fill(); }
-  if (p.k === 'lamp') {
+  if (p.k !== 'fountain' && p.k !== 'bridge') { ctx.fillStyle = 'rgba(20,35,15,.2)'; ctx.beginPath(); ctx.ellipse(4, 1, p.k === 'bench' || p.k === 'cabin' || p.k === 'hut' ? 30 : 14, 4, 0, 0, TAU); ctx.fill(); }
+  if (p.k === 'palm') {
+    drawTree(ctx, {x: 0, h: 150, kind: 'palm', w: 46, shade: 6, hue: 0, lean: -0.32, fat: 2.6}, 0);
+  } else if (p.k === 'hut') {
+    ctx.fillStyle = '#8a6a44'; ctx.fillRect(-20, -26, 40, 26); ctx.fillStyle = '#5a3d24'; ctx.fillRect(-5, -16, 10, 16);
+    ctx.fillStyle = '#d8b65e'; ctx.beginPath(); ctx.moveTo(-30, -24); ctx.lineTo(0, -48); ctx.lineTo(30, -24); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(120,90,30,.5)'; ctx.lineWidth = 0.8; for (let k = -3; k <= 3; k++) { ctx.beginPath(); ctx.moveTo(k * 2, -46); ctx.lineTo(k * 9, -25); ctx.stroke(); }
+  } else if (p.k === 'bridge') {
+    ctx.strokeStyle = '#b8332a'; ctx.lineCap = 'round'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-56, 0); ctx.quadraticCurveTo(0, -36, 56, 0); ctx.stroke();
+    ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(-56, -14); ctx.quadraticCurveTo(0, -50, 56, -14); ctx.stroke();
+    for (let k = -4; k <= 4; k++) { const x = k * 12, y = -((1 - (k / 4.6) ** 2) * 18); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 14); ctx.stroke(); }
+  } else if (p.k === 'lantern') {
+    ctx.fillStyle = '#8f8b82'; ctx.fillRect(-3, -22, 6, 22); ctx.fillRect(-8, -3, 16, 3); ctx.fillRect(-8, -26, 16, 4);
+    ctx.fillStyle = curNight > 0.2 ? '#ffe39a' : '#6c685f'; ctx.fillRect(-5, -36, 10, 10); ctx.fillStyle = '#8f8b82'; ctx.beginPath(); ctx.moveTo(-12, -36); ctx.lineTo(0, -46); ctx.lineTo(12, -36); ctx.closePath(); ctx.fill();
+    if (curNight > 0.2) { const g = ctx.createRadialGradient(0, -31, 0, 0, -31, 30); g.addColorStop(0, `rgba(255,220,140,${0.45 * curNight})`); g.addColorStop(1, 'rgba(255,220,140,0)'); ctx.fillStyle = g; ctx.fillRect(-30, -61, 60, 60); }
+  } else if (p.k === 'cabin') {
+    ctx.fillStyle = '#7a5434'; ctx.fillRect(-24, -24, 48, 24); ctx.strokeStyle = 'rgba(40,25,10,.5)'; ctx.lineWidth = 0.8; for (let k = 1; k < 5; k++) { ctx.beginPath(); ctx.moveTo(-24, -k * 5); ctx.lineTo(24, -k * 5); ctx.stroke(); }
+    ctx.fillStyle = '#4a3b30'; ctx.beginPath(); ctx.moveTo(-30, -22); ctx.lineTo(0, -44); ctx.lineTo(30, -22); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = curNight > 0.2 ? '#ffd88a' : '#c9d6e0'; ctx.fillRect(-16, -16, 9, 8); ctx.fillStyle = '#4a3020'; ctx.fillRect(4, -16, 9, 16);
+    ctx.fillStyle = '#6b6560'; ctx.fillRect(12, -46, 6, 14);
+  } else if (p.k === 'rock') {
+    ctx.fillStyle = '#7f7a72'; ctx.beginPath(); ctx.moveTo(-18, 0); ctx.quadraticCurveTo(-20, -16, -4, -20); ctx.quadraticCurveTo(14, -22, 18, -6); ctx.lineTo(18, 0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.ellipse(-4, -15, 9, 3.5, -0.2, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(90,130,60,.55)'; ctx.beginPath(); ctx.ellipse(8, -3, 8, 3, 0, 0, TAU); ctx.fill();
+  } else if (p.k === 'lamp') {
     ctx.fillStyle = '#2f3336'; ctx.fillRect(-1.8, -78, 3.6, 78); ctx.fillRect(-4, -4, 8, 4); ctx.fillRect(-3, -40, 6, 3);
     rr(-6, -90, 12, 13, 3); ctx.fill(); ctx.fillStyle = curNight > 0.2 ? '#ffe9a6' : '#e4e8ea'; ctx.fillRect(-4, -87, 8, 8);
     if (curNight > 0.2) { const g = ctx.createRadialGradient(0, -83, 0, 0, -83, 40); g.addColorStop(0, `rgba(255,230,150,${0.45 * curNight})`); g.addColorStop(1, 'rgba(255,230,150,0)'); ctx.fillStyle = g; ctx.fillRect(-40, -123, 80, 80); }
@@ -1580,6 +2116,12 @@ function drawProp(p) {
   ctx.restore();
 }
 function drawWeather() {
+  if (M.blossom) {
+    for (let i = 0; i < 26; i++) {
+      const sp = 14 + (i % 5) * 5, y = ((i * 89.3 + time * sp * U) % (H + 20)) - 10, x = (((i * 61.7) % W + Math.sin(time * 0.9 + i) * 22 * U + time * 10 * U) % W + W) % W;
+      ctx.fillStyle = i % 2 ? 'rgba(247,198,214,.9)' : 'rgba(253,228,236,.9)'; ctx.beginPath(); ctx.ellipse(x, y, 2.6 * U, 1.4 * U, time * 2 + i, 0, TAU); ctx.fill();
+    }
+  }
   if (mapId === 'winter') {
     ctx.fillStyle = 'rgba(255,255,255,.85)';
     for (let i = 0; i < 90; i++) {
@@ -1636,6 +2178,7 @@ function drawParts() {
     const k = p.t / p.life;
     if (p.k === 'drop') { ctx.fillStyle = `rgba(230,245,255,${0.85 * (1 - k)})`; ctx.beginPath(); ctx.arc(p.x, p.y - p.z, p.r, 0, TAU); ctx.fill(); }
     else if (p.k === 'crumb') { ctx.fillStyle = '#f2c14e'; ctx.fillRect(p.x, p.y - p.z, p.r * 2, p.r * 2); }
+    else if (p.k === 'spark') { ctx.globalAlpha = 1 - k; ctx.fillStyle = p.c; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.t * 4); const r = p.r * (1 - k * 0.4); ctx.beginPath(); for (let i = 0; i < 8; i++) { const rr = i % 2 ? r * 0.4 : r; ctx.lineTo(Math.cos(i * Math.PI / 4) * rr, Math.sin(i * Math.PI / 4) * rr); } ctx.closePath(); ctx.fill(); ctx.restore(); ctx.globalAlpha = 1; }
     else if (p.k === 'feather') {
       ctx.save(); ctx.globalAlpha = 1 - clamp((k - 0.7) / 0.3, 0, 1); ctx.translate(p.x, p.y - p.z - 20 * U); ctx.rotate(p.rot);
       ctx.fillStyle = '#a8957c'; ctx.beginPath(); ctx.ellipse(0, 0, p.r, p.r * 0.35, 0, 0, TAU); ctx.fill();
@@ -1684,8 +2227,8 @@ function draw() {
   for (const p of props) list.push([p.y, 4, p]);
   for (const g of geese) list.push([g.y, 2, g]);
   list.sort((a, b) => a[0] - b[0]);
-  for (const g of geese) if (g.z === 0) drawShadow(g);
-  for (const [, k, o] of list) { if (k === 0) drawReed(o); else if (k === 1) drawPellet(o); else if (k === 3) drawTurtle(o); else if (k === 4) drawProp(o); else if (o.z === 0) drawGoose(o); }
+  for (const g of geese) if (g.z === 0 && !(g.diveT > 0)) drawShadow(g);
+  for (const [, k, o] of list) { if (k === 0) drawReed(o); else if (k === 1) drawPellet(o); else if (k === 3) drawTurtle(o); else if (k === 4) drawProp(o); else if (o.z === 0 && !(o.diveT > 0)) drawGoose(o); }
   drawParts();
   drawFlies();
   for (const g of geese) if (g.z > 0) { drawShadow(g); }
@@ -1734,8 +2277,11 @@ function reset() {
 }
 function start(m) {
   mode = m === 'free' ? 'free' : 'challenge'; FREE = mode === 'free';
+  if (!FREE && mapLocked(mapId)) { FREE = false; mode = 'challenge'; syncPlay(); return; }
   initAudio(); reset(); running = true; paused = false; started = true;
-  $('start').classList.remove('show'); $('end').classList.remove('show'); $('paused').classList.remove('show');
+  roundNew = []; roundStk = []; roundUnlock = []; book.mp[mapId] = 1; bookDirty = true;
+  if (Object.keys(MAPS).every(id => book.mp[id])) earn('tourist');
+  $('start').classList.remove('show'); $('book').classList.remove('show'); $('end').classList.remove('show'); $('paused').classList.remove('show');
   $('hud').style.display = 'flex'; $('bag').style.display = 'block';
   $('hearts').style.display = FREE ? 'none' : '';
   $('pause').classList.toggle('hold', FREE); $('mute').style.display = FREE ? 'none' : '';
@@ -1745,7 +2291,13 @@ function endGame(won) {
   if (!running) return;
   running = false;
   let bonus = 0;
-  if (won) { bonus = geese.filter(g => g.content).length * 25 + hearts * 100; score += bonus; }
+  if (won) { bonus = geese.filter(g => g.content).length * 25 + hearts * 100; score += bonus; running = true; earn('sunset'); if (!bites) earn('nobite'); running = false; }
+  book.c.rounds++; saveBook();
+  const en = $('endNew'), bits = [];
+  if (roundNew.length) bits.push('<b>New in your bird book:</b> ' + roundNew.map(k => `<img src="${portrait(k, true)}" alt="">${bname(k)}`).join(', '));
+  if (roundStk.length) bits.push('<b>Stickers:</b> ' + roundStk.map(id => { const S = STICKERS.find(x => x[0] === id); return S[1] + ' ' + S[2]; }).join(', '));
+  if (roundUnlock.length) bits.push('<b>New pond:</b> ' + roundUnlock.map(id => MAPS[id].name).join(', ') + '!');
+  en.innerHTML = bits.map(b => `<p>${b}</p>`).join(''); en.classList.toggle('show', bits.length > 0);
   const nb = score > best; if (nb) { best = score; try { localStorage.setItem('honkpond-best-' + mapId, best); } catch (e) {} }
   $('endTitle').textContent = won ? 'Sunset at the pond' : 'Overrun by geese';
   $('endSub').textContent = won ? (bites ? 'You made it, slightly chewed.' : 'Not a single nibble. Respect.') : 'They wanted corn. You had ankles.';
@@ -1760,6 +2312,7 @@ function toTitle() {
   running = false; paused = false; started = false; geese = []; pellets = []; turtles = [];
   ['paused', 'end'].forEach(id => $(id).classList.remove('show')); $('start').classList.add('show');
   $('hud').style.display = 'none'; $('bag').style.display = 'none'; showBest();
+  if (bookDirty) saveBook(); $('book').classList.remove('show'); buildMaps();
 }
 $('go').addEventListener('click', () => start('challenge'));
 $('goFree').addEventListener('click', () => start('free'));
@@ -1769,6 +2322,17 @@ $('quit').addEventListener('click', toTitle);
 $('resume').addEventListener('click', () => { initAudio(); setPaused(false); });
 $('mute').addEventListener('click', e => { e.stopPropagation(); initAudio(); muted = !muted; syncMenu(); });
 $('snd').addEventListener('click', () => { initAudio(); muted = !muted; syncMenu(); });
+$('bookOpen').addEventListener('click', () => openBook('start'));
+$('pBook').addEventListener('click', () => openBook('paused'));
+$('eBook').addEventListener('click', () => openBook('end'));
+$('bookBack').addEventListener('click', closeBook);
+$('bkGrid').addEventListener('click', e => { const b = e.target.closest('.bk'); if (b) bookShow(b.dataset.k); });
+{ // erasing the book takes a 2 s hold so it can't happen by accident
+  const eb = $('bookErase'); let raf = 0, t0 = 0;
+  const stop = () => { cancelAnimationFrame(raf); raf = 0; eb.style.setProperty('--p', 0); };
+  eb.addEventListener('pointerdown', e => { e.preventDefault(); t0 = performance.now(); const step = now => { const k = (now - t0) / 2000; eb.style.setProperty('--p', Math.min(1, k)); if (k >= 1) { stop(); resetBook(); eb.textContent = 'Book erased'; setTimeout(() => eb.textContent = 'Hold to erase the book', 1800); } else raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => eb.addEventListener(ev, stop));
+}
 
 // pause button: a tap in challenge mode, a 1.5 s hold in free play (kid lock)
 {
@@ -1810,7 +2374,7 @@ document.querySelectorAll('.fsbtn').forEach(b => b.addEventListener('click', asy
 document.querySelectorAll('.lockbtn').forEach(b => b.addEventListener('click', () => showTips(b)));
 document.addEventListener('fullscreenchange', syncFS); document.addEventListener('webkitfullscreenchange', syncFS);
 document.addEventListener('contextmenu', e => e.preventDefault());
-document.addEventListener('visibilitychange', () => { if (document.hidden) setPaused(true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { setPaused(true); if (bookDirty) saveBook(); } });
 showBest();
 
 // ---------- loop ----------
@@ -1829,13 +2393,25 @@ function setMap(id) {
   mapId = id; M = MAPS[id]; try { localStorage.setItem('honkpond-map', id); } catch (e) {}
   best = loadBest(); showBest(); buildScenery(); geese = []; pellets = []; turtles = []; flies = [];
   document.querySelectorAll('.map').forEach(b => b.classList.toggle('on', b.dataset.m === id));
+  syncPlay();
 }
-$('maps').innerHTML = Object.entries(MAPS).map(([k, m]) => `<button class="map${k === mapId ? ' on' : ''}" data-m="${k}"><i style="background:${m.swatch}"></i>${m.name}</button>`).join('');
-document.querySelectorAll('.map').forEach(b => b.addEventListener('click', () => setMap(b.dataset.m)));
+// locked ponds can be visited in Free play; Play (challenge) opens once enough birds are in the book
+function buildMaps() {
+  const n = foundCount();
+  $('maps').innerHTML = Object.entries(MAPS).map(([k, m]) => { const lk = (m.need || 0) > n; return `<button class="map${k === mapId ? ' on' : ''}${lk ? ' lock' : ''}" data-m="${k}"><i style="background:${m.swatch}"></i><span>${m.name}${lk ? `<small>🔒 Find ${m.need} birds</small>` : ''}</span></button>`; }).join('');
+  $('bookOpen').textContent = `Bird book ${n}/${BIRDS.length}`;
+  syncPlay();
+}
+function syncPlay() {
+  const lk = mapLocked(mapId), go = $('go');
+  go.disabled = lk; go.textContent = lk ? `Find ${MAPS[mapId].need - foundCount()} more birds` : 'Play';
+}
+$('maps').addEventListener('click', e => { const b = e.target.closest('.map'); if (b) setMap(b.dataset.m); });
+buildMaps();
 showBest();
 function idleDemo(dt) {
   if (!geese.length) {
-    const extra = {home: 'duck', winter: 'snow', city: 'mallard', marsh: 'crane'}[mapId];
+    const extra = {home: 'duck', winter: 'snow', city: 'mallard', marsh: 'crane', lagoon: 'flamingo', garden: 'mandarin', mountain: 'loon'}[mapId];
     for (let i = 0; i < 4; i++) { const ty = i === 3 ? extra : 'adult', [x, y] = SPEC[ty].land ? landSpot() : pondSpot(); geese.push(mkGoose(ty, x, y, {hunger: 0, variant: 'normal', sex: 'm'})); }
   }
   for (const g of geese) { g.hunger = Math.min(g.hunger, 0.3); updateGoose(g, dt); }
@@ -1850,7 +2426,7 @@ function idleDemo(dt) {
 window.addEventListener('resize', () => { const oW = W, oH = H; resize(); for (const g of geese) { g.x *= W / oW; g.y = HOR + (g.y - HOR) * (H - HOR) / (oH - HOR || 1); } });
 resize();
 requestAnimationFrame(frame);
-window.__honk = {mk: mkGoose, start, get turtles() { return turtles; }, get pellets() { return pellets; }, skip(sec) { for (let i = 0; i < sec * 30; i++) if (running && !paused) update(1 / 30); }, tap, get geese() { return geese; }, get state() { return {time, score, hearts, bag, running, mode, f: dayF(), rs: RS}; }, get render() { return {rs: RS, levels: RS_LV, auto: rsAuto, ftAvg}; }, setAdaptive(on) { rsAuto = !!on; if (!on) { rsIdx = 0; setRS(); } }};
+window.__honk = {mk: mkGoose, start, get turtles() { return turtles; }, get pellets() { return pellets; }, skip(sec) { for (let i = 0; i < sec * 30; i++) if (running && !paused) update(1 / 30); }, tap, get geese() { return geese; }, get state() { return {time, score, hearts, bag, running, mode, f: dayF(), rs: RS}; }, get render() { return {rs: RS, levels: RS_LV, auto: rsAuto, ftAvg}; }, setAdaptive(on) { rsAuto = !!on; if (!on) { rsIdx = 0; setRS(); } }, get book() { return book; }, bookShow, openBook, resetBook, logBird, setMap, buildMaps, portrait};
 }
 </script>
 </body>
