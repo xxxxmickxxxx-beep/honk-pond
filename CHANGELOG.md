@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-21 — Koi eat the corn; decoration pass (branch `koi-and-decor`, not on main)
+- Koi Garden: the 7 koi are now real swimmers instead of a fixed loop. They wander, notice corn floating in the pond, race over (two at most per kernel), and come up with an open mouth to gulp it, with a ripple and a plop. First time per round: "The koi love corn!".
+- Birds come first: koi only take corn that no bird has picked as its target. In Challenge they also wait until corn has floated 3 s (0.6 s in Free play), and after eating they rest 5–9 s (2.5–5 s in Free play). Corn older than 9 s is left for the turtle. Scoring and the bird book are unchanged; koi give no points.
+- Harness check (Node canvas, not a browser): 8 Koi Garden Challenge rounds with a scripted player each way, mean survival 173 s with koi vs 165 s without (noise), birds fed 256 vs 240. Free play, 10 game-minutes: koi took about a quarter of the corn; birds were fed about as often as on other ponds.
+- Koi Garden: the red bridge used to sit on plain grass at the far shore. It now crosses a little stream that runs out of the trees into the pond (placed where the far shore is flattest; water colour follows the time of day).
+- Koi Garden: stepping stones now start at the shore and stop above the corn bag bar instead of running under it.
+- Tropical Lagoon: the foreground palm is smaller and lower, so its fronds stay over the sand and no longer hide birds swimming near the shore.
+- All ponds: reed clumps no longer get cut in half at the screen edge; Winter ice floes stay fully on screen; ground props are kept clear of the corn bag bar.
+- `__honk` extended: `koi`.
+- `tools/check.py` not run (no browser here; D5 still open).
+
 ## 2026-12-12 — Bird book, 13 new birds, 3 new ponds (branch `expansion`, not on main)
 - Bird book: 28 pages, each with a portrait drawn by the game's own bird drawers, a true fact, where it lives, and how often it was fed. Unfound birds show as silhouettes. 14 stickers (gentle achievements). Saved in localStorage key `honkpond-book` (new; old keys untouched). Erasing the book takes a 2-second hold.
 - New birds: flamingo, white ibis, roseate spoonbill, whistling duck, Egyptian goose, white pelican, mandarin, black swan, common loon, harlequin duck, hooded merganser, barnacle goose, and the whooping crane (legendary). Each has its own call. Loons and mergansers dive and pop up somewhere else.

@@ -229,7 +229,7 @@ function pondPath(c, grow = 0) {
 function persp(y) { return U * lerp(0.5, 1.08, clamp((y - HOR) / (H - HOR), 0, 1)); }
 
 // ---------- static scenery (rebuilt on resize) ----------
-let trees = [], reeds = [], blades = [], pads = [], clouds = [], hills = [], props = [], floes = [];
+let trees = [], reeds = [], blades = [], pads = [], clouds = [], hills = [], props = [], floes = [], stream = null;
 function setRS() {
   RS = RS_LV[rsIdx];
   const w = Math.round(W * RS), h = Math.round(H * RS);
@@ -260,6 +260,9 @@ function resize() {
 function mkCanvas(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, w * DPR); c.height = Math.max(1, h * DPR); const x = c.getContext('2d'); x.scale(DPR, DPR); return [c, x]; }
 
 function farEdge(x) { for (let y = POND.cy; y > HOR; y -= 1) if (!inPond(x, y, -0.035)) return y; return HOR + 4; }
+function nearEdge(x) { for (let y = POND.cy; y < H; y += 1) if (!inPond(x, y, -0.035)) return y; return H; }
+// keep ground props clear of the corn bag bar at the bottom of the screen
+function clearOfBag(x, y) { const half = Math.min(300, W * 0.7) / 2 + 16 * U; return y > H - 64 && Math.abs(x - W / 2) < half ? H - 64 : y; }
 function buildScenery() {
   // hills
   hills = [];
@@ -317,6 +320,17 @@ function buildScenery() {
   fx.fillStyle = M.strip; fx.fillRect(0, HOR - 1, W, 6);
   farLayer = fc;
 
+  // Koi Garden: a little stream runs in from the woods under the red bridge
+  stream = null;
+  if (M.blossom) {
+    // where the far shore runs flattest, so the stream meets it square-on
+    let bx = W * 0.68, bestS = 1e9;
+    for (let sx = W * 0.58; sx <= W * 0.8; sx += 3) { const e = farEdge(sx), sl = Math.abs(farEdge(sx + 8 * U) - farEdge(sx - 8 * U)) + (e < HOR + 14 * U ? 99 : 0); if (sl < bestS) { bestS = sl; bx = sx; } }
+    const be = farEdge(bx), top = HOR + 1, hw = 15 * persp(be);
+    let bot = be; while (bot < POND.cy && !(inPond(bx - hw, bot, 0.01) && inPond(bx + hw, bot, 0.01))) bot += 2;
+    stream = [];
+    for (let i = 0; i <= 14; i++) { const t = i / 14, y = lerp(top, bot, t); stream.push([bx + Math.sin(t * 4 + 1) * 4 * U * (1 - t), y, lerp(7, 15, t) * persp(y)]); }
+  }
   // ground texture
   const [gc, gx] = mkCanvas(W, H);
   let g = gx.createLinearGradient(0, HOR, 0, H);
@@ -365,7 +379,8 @@ function buildScenery() {
     }
   } else if (M.blossom) { // fallen petals and a stepping-stone path
     for (let i = 0; i < 120; i++) { const y = rnd(HOR + 6, H), sc = persp(y), bx = rnd(0, W); if (inPond(bx, y, -0.05)) continue; gx.fillStyle = ['#f7c6d6', '#f2a6c0', '#fde4ec'][i % 3]; gx.beginPath(); gx.ellipse(bx, y, 2.2 * sc, 1.2 * sc, rnd(0, 3), 0, TAU); gx.fill(); }
-    for (let i = 0; i < 7; i++) { const y = lerp(H * 0.82, H * 0.98, i / 6), bx = W * (0.12 + 0.05 * Math.sin(i * 1.3)) + i * W * 0.02, sc = persp(y); gx.fillStyle = '#9c968a'; gx.beginPath(); gx.ellipse(bx, y, 13 * sc, 5 * sc, 0, 0, TAU); gx.fill(); gx.fillStyle = '#b9b3a6'; gx.beginPath(); gx.ellipse(bx - 1 * sc, y - 1.2 * sc, 11 * sc, 3.6 * sc, 0, 0, TAU); gx.fill(); }
+    const sx0 = W * 0.14, sy0 = nearEdge(sx0) + 10 * persp(nearEdge(sx0)), sy1 = H - 70, nS = clamp(Math.round((sy1 - sy0) / (17 * persp((sy0 + sy1) / 2))), 3, 8);
+    for (let i = 0; i < nS && sy1 > sy0; i++) { const y = lerp(sy0, sy1, i / Math.max(1, nS - 1)), bx = sx0 + W * 0.04 * Math.sin(i * 1.3) + i * W * 0.012, sc = persp(y); gx.fillStyle = '#9c968a'; gx.beginPath(); gx.ellipse(bx, y, 13 * sc, 5 * sc, 0, 0, TAU); gx.fill(); gx.fillStyle = '#b9b3a6'; gx.beginPath(); gx.ellipse(bx - 1 * sc, y - 1.2 * sc, 11 * sc, 3.6 * sc, 0, 0, TAU); gx.fill(); }
   } else if (M.lupine) { // lupines and scattered stones
     for (let i = 0; i < 70; i++) {
       const y = rnd(HOR + 8, H), sc = persp(y), bx = rnd(0, W); if (inPond(bx, y, -0.07)) continue;
@@ -388,7 +403,7 @@ function buildScenery() {
   for (let i = 0; i < M.reeds; i++) {
     const th = rnd(0, TAU), r = pondR(th) + rnd(-0.01, 0.04);
     const px = POND.cx + Math.cos(th) * POND.rx * r, py = POND.cy + Math.sin(th) * POND.ry * r;
-    if (px < -10 || px > W + 10 || py < HOR + 4) continue;
+    if (px < 6 || px > W - 6 || py < HOR + 4) continue; // no clumps cut in half by the screen edge
     if (Math.sin(th) > 0.55 && Math.abs(px - W / 2) < W * 0.22) continue; // keep the near-centre open
     const cat = Math.random() < M.cat;
     reeds.push({x: px, y: py, n: cat ? 3 : 5, h: rnd(26, 50) * (mapId === 'marsh' ? 1.15 : 1), cat, ph: rnd(0, TAU), c1: M.reed[0], c2: M.reed[1], cc: M.reed[2]});
@@ -398,16 +413,20 @@ function buildScenery() {
   const addPad = (o) => { for (let k = 0; k < 20; k++) { const th = rnd(0, TAU), r = rnd(0.5, 0.9); const px = POND.cx + Math.cos(th) * POND.rx * r, py = POND.cy + Math.sin(th) * POND.ry * r; if (px > 10 && px < W - 10 && inPond(px, py, 0.08)) { pads.push(Object.assign({x: px, y: py, r: rnd(7, 12), a: rnd(0, TAU), fl: Math.random() < .3}, o)); return; } } };
   for (let i = 0; i < M.pads; i++) addPad({});
   if (mapId === 'marsh') for (let i = 0; i < 14; i++) addPad({leaf: ['#d9772b', '#c4462b', '#e3b23c'][i % 3], r: rnd(3, 5)});
+  // koi (Koi Garden): real swimmers that come up for corn
+  koi = [];
+  for (const p of pellets) if (p.eatenBy === 'koi') p.eatenBy = null;
+  if (M.koi) for (let i = 0; i < 7; i++) { const [kx, ky] = koiSpot(); koi.push({x: kx, y: ky, a: rnd(0, TAU), sp: 0, ph: rnd(0, TAU), c: i % 4, len: rnd(0.85, 1.15), t: null, full: rnd(0, 2), gulp: 0, wx: kx, wy: ky, wT: 0}); }
   floes = [];
-  if (mapId === 'winter') for (let i = 0; i < 7; i++) { const th = rnd(0, TAU), r = rnd(0.72, 0.9); floes.push({x: POND.cx + Math.cos(th) * POND.rx * r, y: POND.cy + Math.sin(th) * POND.ry * r, r: rnd(10, 22), a: rnd(0, 3)}); }
+  if (mapId === 'winter') for (let i = 0, n = 0; i < 40 && n < 7; i++) { const th = rnd(0, TAU), r = rnd(0.72, 0.9), fr = rnd(10, 22), fx = POND.cx + Math.cos(th) * POND.rx * r, fy = POND.cy + Math.sin(th) * POND.ry * r; if (fx < fr * U * 1.1 + 6 || fx > W - fr * U * 1.1 - 6) continue; floes.push({x: fx, y: fy, r: fr, a: rnd(0, 3)}); n++; } // floes stay fully on screen
   // props
   props = [];
   const farProp = (k, x, back) => { const e = farEdge(x); props.push({k, x, y: Math.max(HOR + 3, e - back * persp(e))}); };
-  const putProp = (k, x, y) => { let yy = y; while (inPond(x, yy, -0.07) && yy < H) yy += 8; if (yy < H - 10) props.push({k, x, y: yy}); };
+  const putProp = (k, x, y, o) => { let yy = y; while (inPond(x, yy, -0.07) && yy < H) yy += 8; yy = clearOfBag(x, yy); if (yy < H - 10) props.push(Object.assign({k, x, y: yy}, o)); };
   if (mapId === 'city') { farProp('lamp', W * 0.2, 12); farProp('lamp', W * 0.8, 12); farProp('bench', W * 0.6, 13); props.push({k: 'fountain', x: POND.cx, y: POND.cy - POND.ry * 0.6}); }
   if (mapId === 'winter') { farProp('snowman', W * 0.28, 8); }
-  if (mapId === 'lagoon') { putProp('palm', W * 0.9, H * 0.9); farProp('hut', W * 0.18, 10); }
-  if (mapId === 'garden') { farProp('bridge', W * 0.7, 2); putProp('lantern', W * 0.86, H * 0.86); farProp('lantern', W * 0.32, 10); }
+  if (mapId === 'lagoon') { putProp('palm', W * 0.92, H * 0.93, {sc: 0.8}); farProp('hut', W * 0.18, 10); } // smaller and lower, so its fronds stay over the sand, not over the birds
+  if (mapId === 'garden') { if (stream) { const b = stream[6]; props.push({k: 'bridge', x: b[0], y: b[1], sc: 0.55}); } putProp('lantern', W * 0.86, H * 0.86); farProp('lantern', W * 0.32, 10); }
   if (mapId === 'mountain') { farProp('cabin', W * 0.24, 10); putProp('rock', W * 0.88, H * 0.88); putProp('rock', W * 0.08, H * 0.93); }
   if (mapId === 'marsh') { putProp('hay', W * 0.85, H * 0.86); putProp('pumpkin', W * 0.1, H * 0.9); putProp('pumpkin', W * 0.19, H * 0.92); }
   // foreground tufts
@@ -741,7 +760,7 @@ function resetBook() { book = freshBook(); saveBook(); for (const k in PORT) del
 function maxGeese() { return FREE ? Math.min(3 + Math.floor(time / 20), 8) : Math.min(4 + Math.floor(time / 14), 13); }
 const FREE_CYCLE = 260; // seconds per full day+night in free play
 function dayF() { return !started ? 0.14 : FREE ? (time / FREE_CYCLE * 1.2) % 1.2 : clamp(time / DAY_LEN, 0, 1); }
-let turtles = [], turtleCD = 20, nextDuck = 22, turtleSeen = false, rareCount = 0;
+let koi = [], koiSeen = false, turtles = [], turtleCD = 20, nextDuck = 22, turtleSeen = false, rareCount = 0;
 function pondSpot() {
   for (let k = 0; k < 40; k++) {
     const x = rnd(W * 0.08, W * 0.92), y = rnd(POND.cy - POND.ry * 0.7, POND.cy + POND.ry * 0.75);
@@ -1206,6 +1225,82 @@ function startLeave(g) {
   g.state = 'leave'; g.st = 0; g.dir = g.x < W / 2 ? -1 : 1; g.face = g.dir; SP(g).call(g);
 }
 
+// ---------- koi (Koi Garden) ----------
+// Koi only go for corn that no bird has picked: birds always come first, so the koi eat
+// leftovers and never starve a goose. Corn older than 9 s is left for the turtle.
+function koiSpot() { for (let k = 0; k < 40; k++) { const x = rnd(W * 0.06, W * 0.94), y = rnd(POND.cy - POND.ry * 0.8, POND.cy + POND.ry * 0.85); if (inPond(x, y, 0.14)) return [x, y]; } return [POND.cx, POND.cy]; }
+function koiFood(k) {
+  let bestP = null, bd = POND.rx * 0.9;
+  for (const p of pellets) {
+    if (!p.water || p.eatenBy || p.flyIn || p.age < (FREE ? 0.6 : 3) || p.age > 9) continue; // Challenge: only corn the birds passed up
+    if (geese.some(g => g.target === p)) continue;
+    if (koi.filter(o => o !== k && o.t === p).length >= 2) continue;
+    const d = Math.hypot(p.x - k.x, (p.y - k.y) * 2);
+    if (d < bd) { bd = d; bestP = p; }
+  }
+  return bestP;
+}
+function updateKoi(dt) {
+  for (const k of koi) {
+    const s = persp(k.y);
+    k.full -= dt; k.ph += dt * (k.t ? 13 : 5);
+    if (k.gulp > 0) { // mouth at the surface
+      k.gulp -= dt; k.sp *= Math.exp(-6 * dt);
+      const p = k.t;
+      if (p && k.gulp < 0.3 && pellets.includes(p)) {
+        pellets.splice(pellets.indexOf(p), 1);
+        ripple(p.x, p.y, 13 * s, 0.9, 1.3); splash(p.x, p.y, 3, 0.35); sfx.plop();
+        if (running && !koiSeen) { koiSeen = true; floatText(p.x, p.y - 30 * s, 'The koi love corn!', '#ffd9b0', 1.6); }
+        k.full = FREE ? rnd(2.5, 5) : rnd(5, 9);
+      }
+      if (k.gulp <= 0) k.t = null;
+      continue;
+    }
+    if (k.t && (!pellets.includes(k.t) || k.t.eatenBy || geese.some(g => g.target === k.t))) k.t = null;
+    if (!k.t && k.full <= 0) k.t = koiFood(k);
+    let tx, ty;
+    if (k.t) { tx = k.t.x; ty = k.t.y; }
+    else {
+      k.wT -= dt;
+      if (k.wT <= 0 || Math.hypot(k.wx - k.x, (k.wy - k.y) * 2) < 12 * s) { [k.wx, k.wy] = koiSpot(); k.wT = rnd(4, 9); }
+      tx = k.wx; ty = k.wy;
+    }
+    let want = Math.atan2((ty - k.y) * 2, tx - k.x);
+    const vmax = (k.t ? 70 : 15) * s;
+    k.sp += clamp(vmax - k.sp, -90 * s * dt, 90 * s * dt);
+    let nx = k.x + Math.cos(k.a) * k.sp * dt, ny = k.y + Math.sin(k.a) * k.sp * dt * 0.5;
+    if (!inPond(nx, ny, 0.1)) { want = Math.atan2((POND.cy - k.y) * 2, POND.cx - k.x); nx = k.x; ny = k.y; k.sp *= 0.9; }
+    let da = want - k.a; da = Math.atan2(Math.sin(da), Math.cos(da));
+    k.a += clamp(da, -(k.t ? 3.4 : 1.3) * dt, (k.t ? 3.4 : 1.3) * dt);
+    k.x = nx; k.y = ny;
+    if (k.t && Math.hypot(k.t.x - k.x, (k.t.y - k.y) * 2) < 7 * s) { k.gulp = 0.6; k.t.eatenBy = 'koi'; k.a = Math.atan2((k.t.y - k.y) * 2, k.t.x - k.x) || k.a; ripple(k.t.x, k.t.y, 9 * s, 0.7, 1.1); }
+  }
+}
+function drawKoi() {
+  for (const k of koi) {
+    const s = persp(k.y) * 1.7 * k.len, up = k.gulp > 0 ? Math.sin(clamp(k.gulp / 0.6, 0, 1) * Math.PI) : 0;
+    const body = ['#f08a3a', '#f6f2ea', '#f3c04a', '#f6f2ea'][k.c], spot = ['#f6f2ea', '#f08a3a', '#f6f2ea', '#e0522e'][k.c];
+    ctx.save(); ctx.translate(k.x, k.y); ctx.scale(s, s * 0.6); ctx.rotate(k.a);
+    ctx.globalAlpha = 0.72 + up * 0.25;
+    const wag = Math.sin(k.ph) * (k.t ? 0.45 : 0.25);
+    ctx.fillStyle = body;
+    // tail
+    ctx.save(); ctx.translate(-7, 0); ctx.rotate(wag);
+    ctx.beginPath(); ctx.moveTo(1, 0); ctx.quadraticCurveTo(-4, -4, -7, -3.8); ctx.quadraticCurveTo(-4.8, 0, -7, 3.8); ctx.quadraticCurveTo(-4, 4, 1, 0); ctx.fill(); ctx.restore();
+    // fins
+    ctx.beginPath(); ctx.ellipse(4, -3.4, 2.2, 0.9, -0.7 + wag * 0.3, 0, TAU); ctx.ellipse(4, 3.4, 2.2, 0.9, 0.7 - wag * 0.3, 0, TAU); ctx.fill();
+    // body bends a little with the tail
+    ctx.beginPath(); ctx.moveTo(11, 0); ctx.bezierCurveTo(10.5, -3, 4, -3.4, -1, -2.6); ctx.quadraticCurveTo(-6.5, -1.2 - wag * 1.5, -8, -wag * 2); ctx.quadraticCurveTo(-6.5, 1.2 - wag * 1.5, -1, 2.6); ctx.bezierCurveTo(4, 3.4, 10.5, 3, 11, 0); ctx.fill();
+    ctx.fillStyle = spot; ctx.beginPath(); ctx.ellipse(4, -0.5, 3.4, 1.6, 0.15, 0, TAU); ctx.fill();
+    if (k.c === 3) { ctx.fillStyle = '#2f2a28'; ctx.beginPath(); ctx.ellipse(-2.5, 1, 1.6, 1.1, 0, 0, TAU); ctx.fill(); }
+    if (up > 0.05) { // open mouth breaking the surface
+      ctx.globalAlpha = up; ctx.fillStyle = '#3a2420'; ctx.beginPath(); ctx.ellipse(11, 0, 1.6, 2.2, 0, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.ellipse(11, 0, 2.8, 3.6, 0, 0, TAU); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+}
 // ---------- turtles (easter egg) ----------
 function updateTurtles(dt) {
   turtleCD -= dt;
@@ -1313,6 +1408,7 @@ function update(dt) {
   shake = Math.max(0, shake - dt); flash = Math.max(0, flash - dt);
 
   if (M.life) updateTurtles(dt);
+  updateKoi(dt);
   if (FREE && dayF() > 1.02) earn('night');
   bookSaveT -= dt; if (bookSaveT <= 0) { bookSaveT = 3; if (bookDirty) saveBook(); }
   if (!FREE && time >= DAY_LEN) endGame(true);
@@ -1987,7 +2083,18 @@ function drawSky(P, f) {
   }
   return [sx, sy];
 }
+function drawStream(P) {
+  const L = stream.map(([x, y, w]) => [x - w, y]), R = stream.map(([x, y, w]) => [x + w, y]).reverse();
+  ctx.beginPath(); L.concat(R).forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath();
+  const g = ctx.createLinearGradient(0, stream[0][1], 0, stream[stream.length - 1][1]);
+  g.addColorStop(0, mixC(P.wt, '#ffffff', 0.2)); g.addColorStop(1, P.wt); ctx.fillStyle = g; ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 0.8 * U;
+  for (let i = 2; i < stream.length - 1; i += 3) { const [x, y, w] = stream[i], o = ((time * 9 + i * 5) % 10) / 10 * w; ctx.beginPath(); ctx.moveTo(x - w * 0.5 + o * 0.3, y); ctx.lineTo(x - w * 0.1 + o * 0.3, y); ctx.stroke(); }
+  ctx.strokeStyle = M.shore[1]; ctx.lineWidth = 1.6 * U; ctx.lineJoin = 'round';
+  for (const side of [L, R.slice().reverse()]) { ctx.beginPath(); side.slice(0, -1).forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); }
+}
 function drawWater(P, sun) {
+  if (stream) drawStream(P);
   ctx.save(); pondPath(ctx); ctx.clip();
   let g = ctx.createLinearGradient(0, POND.cy - POND.ry, 0, POND.cy + POND.ry);
   g.addColorStop(0, P.wt); g.addColorStop(0.55, mixC(P.wt, P.wb, 0.55)); g.addColorStop(1, P.wb);
@@ -2032,16 +2139,7 @@ function drawWater(P, sun) {
     ctx.strokeStyle = `rgba(255,255,255,${0.5 * (1 - k)})`; ctx.lineWidth = r.w * U;
     ctx.beginPath(); ctx.ellipse(r.x, r.y, rad, rad * 0.36, 0, 0, TAU); ctx.stroke();
   }
-  if (M.koi) { // koi gliding under the surface
-    for (let i = 0; i < 6; i++) {
-      const a = time * (0.12 + i * 0.015) * (i % 2 ? 1 : -1) + i * 1.9, cx = POND.cx + Math.cos(a) * POND.rx * (0.3 + (i % 3) * 0.17), cy = POND.cy + Math.sin(a) * POND.ry * (0.35 + (i % 2) * 0.2), sc = persp(cy), dir = (i % 2 ? 1 : -1) * Math.sign(Math.cos(a + Math.PI / 2)) || 1;
-      ctx.save(); ctx.translate(cx, cy); ctx.scale(dir * sc * 1.7, sc * 1.7); ctx.globalAlpha = 0.75;
-      ctx.fillStyle = i % 3 === 1 ? '#f6f2ea' : '#f08a3a'; ctx.beginPath(); ctx.ellipse(0, 0, 9, 3, 0, 0, TAU); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(-14, -3 + Math.sin(time * 6 + i) * 1.4); ctx.lineTo(-14, 3 + Math.sin(time * 6 + i) * 1.4); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = i % 3 === 1 ? '#f08a3a' : '#f6f2ea'; ctx.beginPath(); ctx.ellipse(2, -0.5, 3, 1.6, 0, 0, TAU); ctx.fill();
-      ctx.restore();
-    }
-  }
+  drawKoi();
   if (mapId === 'winter') {
     for (const fl of floes) { const s = persp(fl.y); ctx.fillStyle = 'rgba(240,247,253,.85)'; ctx.beginPath(); ctx.ellipse(fl.x, fl.y, fl.r * s, fl.r * 0.32 * s, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(170,195,215,.7)'; ctx.lineWidth = 1 * U; ctx.stroke(); }
     pondPath(ctx); ctx.strokeStyle = 'rgba(236,244,252,.88)'; ctx.lineWidth = 18 * U; ctx.stroke();
@@ -2053,7 +2151,7 @@ function drawWater(P, sun) {
 }
 let curNight = 0;
 function drawProp(p) {
-  const s = persp(p.y);
+  const s = persp(p.y) * (p.sc || 1);
   ctx.save(); ctx.translate(p.x, p.y); ctx.scale(s, s);
   if (p.k !== 'fountain' && p.k !== 'bridge') { ctx.fillStyle = 'rgba(20,35,15,.2)'; ctx.beginPath(); ctx.ellipse(4, 1, p.k === 'bench' || p.k === 'cabin' || p.k === 'hut' ? 30 : 14, 4, 0, 0, TAU); ctx.fill(); }
   if (p.k === 'palm') {
@@ -2272,7 +2370,7 @@ function updateHUD() {
 function reset() {
   geese = []; pellets = []; flying = []; parts = []; ripples = []; texts = []; flies = []; turtles = [];
   score = 0; hearts = 3; bag = BAG_MAX; time = 0; spawnT = 1.2; nextBully = FREE ? 90 : 38; nextFamily = FREE ? 10 : 16; happyCount = 0; bites = 0;
-  nextDuck = FREE ? 14 : 22; turtleCD = 20; turtleSeen = false; rareCount = 0;
+  nextDuck = FREE ? 14 : 22; turtleCD = 20; turtleSeen = false; koiSeen = false; rareCount = 0;
   for (let i = 0; i < 3; i++) { const [x, y] = pondSpot(); geese.push(mkGoose('adult', x, y, {hunger: rnd(.35, .55)})); }
 }
 function start(m) {
@@ -2421,12 +2519,13 @@ function idleDemo(dt) {
   for (let i = texts.length - 1; i >= 0; i--) { texts[i].t += dt; if (texts[i].t > texts[i].life) texts.splice(i, 1); }
   for (let i = parts.length - 1; i >= 0; i--) { parts[i].t += dt; if (parts[i].t >= parts[i].life) parts.splice(i, 1); }
   flying.length = 0;
+  updateKoi(dt);
   time += dt;
 }
 window.addEventListener('resize', () => { const oW = W, oH = H; resize(); for (const g of geese) { g.x *= W / oW; g.y = HOR + (g.y - HOR) * (H - HOR) / (oH - HOR || 1); } });
 resize();
 requestAnimationFrame(frame);
-window.__honk = {mk: mkGoose, start, get turtles() { return turtles; }, get pellets() { return pellets; }, skip(sec) { for (let i = 0; i < sec * 30; i++) if (running && !paused) update(1 / 30); }, tap, get geese() { return geese; }, get state() { return {time, score, hearts, bag, running, mode, f: dayF(), rs: RS}; }, get render() { return {rs: RS, levels: RS_LV, auto: rsAuto, ftAvg}; }, setAdaptive(on) { rsAuto = !!on; if (!on) { rsIdx = 0; setRS(); } }, get book() { return book; }, bookShow, openBook, resetBook, logBird, setMap, buildMaps, portrait};
+window.__honk = {mk: mkGoose, start, get turtles() { return turtles; }, get koi() { return koi; }, get pellets() { return pellets; }, skip(sec) { for (let i = 0; i < sec * 30; i++) if (running && !paused) update(1 / 30); }, tap, get geese() { return geese; }, get state() { return {time, score, hearts, bag, running, mode, f: dayF(), rs: RS}; }, get render() { return {rs: RS, levels: RS_LV, auto: rsAuto, ftAvg}; }, setAdaptive(on) { rsAuto = !!on; if (!on) { rsIdx = 0; setRS(); } }, get book() { return book; }, bookShow, openBook, resetBook, logBird, setMap, buildMaps, portrait};
 }
 </script>
 </body>
