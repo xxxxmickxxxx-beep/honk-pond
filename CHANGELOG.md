@@ -8,6 +8,7 @@
 - Koi Garden: stepping stones now start at the shore and stop above the corn bag bar instead of running under it.
 - Tropical Lagoon: the foreground palm is smaller and lower, so its fronds stay over the sand and no longer hide birds swimming near the shore.
 - All ponds: reed clumps no longer get cut in half at the screen edge; Winter ice floes stay fully on screen; ground props are kept clear of the corn bag bar.
+- Free play only: corn refills twice as fast, 7.2 kernels a second instead of 3.6 (an empty 30-kernel bag is full again in about 4 s instead of 8). Challenge refill is unchanged. Myk's request, 2026-12-22.
 - `__honk` extended: `koi`.
 - `tools/check.py` not run (no browser here; D5 still open).
 

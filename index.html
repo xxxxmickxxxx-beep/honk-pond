@@ -1353,7 +1353,7 @@ function drawTurtle(T) {
 // ---------- update ----------
 function update(dt) {
   time += dt;
-  bag = Math.min(BAG_MAX, bag + BAG_REGEN * (FREE ? 1.5 : 1 + time / DAY_LEN * 0.5) * dt);
+  bag = Math.min(BAG_MAX, bag + BAG_REGEN * (FREE ? 3 : 1 + time / DAY_LEN * 0.5) * dt); // Free play refills twice as fast as it used to (was 1.5)
   // spawns
   spawnT -= dt;
   if (spawnT <= 0) { spawnT = Math.max(5, rnd(9, 13) - time / 30); if (adultCount() < maxGeese()) spawnFlock(); }
